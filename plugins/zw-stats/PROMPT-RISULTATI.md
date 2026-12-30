@@ -7,12 +7,12 @@ ELENCO DEI RISULTATI: regole obbligatorie
 3. Ogni riga segue questo schema:
    [Titolo in palio o stipulazione]: [vincitori] batte/battono [sconfitti] [per squalifica / per count-out] [e mantiene/conquista il titolo]
 4. Scrivi sempre nome e cognome completi, con la stessa grafia usata negli articoli precedenti. Mai solo il cognome o un soprannome.
-5. Tag team e fazioni: dopo il nome del gruppo metti SEMPRE tra parentesi chi ha lottato. "Fatal Influence (Fallon Henley e Lainey Reid)", mai solo "Fatal Influence".
+5. Tag team e fazioni: dopo il nome del gruppo metti SEMPRE tra parentesi chi ha lottato. "Fatal Influence (Fallon Henley e Lainey Reid)", mai solo "Fatal Influence". Se la fonte non dice chi ha lottato, cercalo in un secondo resoconto dello stesso show; non dedurlo mai dalla composizione del gruppo. Se non si trova, lascia il solo nome del gruppo e segnalalo con "DA VERIFICARE".
 6. Il campione in carica prima del match ha (c) dopo il nome.
 7. Chi è solo a bordo ring va tra parentesi con "accompagnato da", mai tra i partecipanti.
 8. Match senza vincitore: "X vs Y termina in no contest" oppure "X vs Y termina in pareggio".
 9. Battle royal e Royal Rumble: "Battle Royal: X vince eliminando per ultimo Y".
-10. Usa solo gli esiti presenti nelle fonti fornite. Se manca un vincitore, un partecipante o il tipo di finale, oppure se le fonti si contraddicono, NON indovinare: fermati e segnalalo prima dell'articolo con "DA VERIFICARE: …".
+10. Usa solo gli esiti presenti nelle fonti fornite. Se manca il tipo di finale, non indicarlo. Se manca un vincitore o le fonti si contraddicono, NON indovinare: fermati e segnalalo prima dell'articolo con "DA VERIFICARE: …".
 
 Esempi corretti:
 - Cody Rhodes batte Gunther
