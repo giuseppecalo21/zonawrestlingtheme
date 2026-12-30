@@ -20,15 +20,19 @@ function zw_composer_unwrap( $content ) {
 	return trim( $content );
 }
 
-add_filter( 'the_posts', function ( $posts, $query ) {
-	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! $query->is_main_query() || ! $query->is_singular() ) {
-		return $posts;
+add_action( 'wp', function () {
+	global $wp_query, $post;
+	if ( is_admin() || ! is_singular() ) {
+		return;
 	}
-	foreach ( $posts as $post ) {
-		$post->post_content = zw_composer_unwrap( $post->post_content );
+	// Per le pagine WordPress tiene più copie dello stesso contenuto: quella del ciclo e
+	// quella usata per descrizione e dati strutturati.
+	foreach ( array_merge( (array) $wp_query->posts, array( $wp_query->post, $wp_query->queried_object, $post ) ) as $item ) {
+		if ( $item instanceof WP_Post ) {
+			$item->post_content = zw_composer_unwrap( $item->post_content );
+		}
 	}
-	return $posts;
-}, 10, 2 );
+} );
 
 /**
  * X Post Carousel Gallery: se le foto non arrivano (post cancellato o X che non risponde)
