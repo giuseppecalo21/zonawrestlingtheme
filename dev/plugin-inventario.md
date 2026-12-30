@@ -5,11 +5,11 @@ Da fuori non si vedono i plugin che lavorano solo in bacheca: l'elenco va confer
 
 Il repository è **pubblico**: gli zip dei plugin non vanno caricati qui prima di aver controllato che non contengano chiavi.
 
-## Plugin del sito non ancora sullo staging
+## Plugin del sito da provare
 
 | Plugin | Cosa si vede da fuori | Stato |
 | --- | --- | --- |
-| ZW Events Calendar | `zw_event`, `zw_federation`, parametro `zw_events`, widget `zw_upcoming_events`, blocco `zw-events-block` | codice da ricevere |
+| ZW Events Calendar | `zw_event`, `zw_federation`, parametro `zw_events`, widget `zw_upcoming_events`, blocco `zw-events-block` | **provato, tema adattato** |
 | Gemini/SEO | description, Open Graph, X e `NewsArticle` negli articoli | codice da ricevere |
 | Controllo duplicati | `POST zw-ai-duplicate-check/v1/check` | codice da ricevere |
 | Sottotitolo | `POST zw/v1/subtitle/{id}` | origine da chiarire |
@@ -19,20 +19,22 @@ Il repository è **pubblico**: gli zip dei plugin non vanno caricati qui prima d
 Già sullo staging: wp-wrestling-live, x-carousel-gallery, fantawrestling-pwa, zw-wwe-shop.
 Il repository `zw-dirette-live` non contiene plugin: è il ponte che invia dirette e risultati alle API.
 
-## ZW Events Calendar: differenze dal sostituto
+## ZW Events Calendar 2.1: provato sullo staging il 30 dicembre 2026
 
-Osservate sul sito pubblico; il codice non è ancora stato letto.
+Codice letto per intero: nessuna chiave, nessuna email, nessuna richiesta verso l'esterno. Nessuna funzione con lo stesso nome di quelle del tema.
 
-- **Filtra gli elenchi.** Senza parametri mostra solo gli eventi in programma, anche in API, sitemap e pagine delle federazioni. Con `?zw_events=past` dà quelli passati, con `?zw_events=all` tutti. Il sostituto non lo fa. Da controllare nel codice se il filtro tocca anche le query del tema: in quel caso «Eventi conclusi» resterebbe vuoto.
-- Il riquadro «Dettagli evento» sta **prima** del testo, quello delle notizie dopo. Il tema li toglie entrambi, ovunque siano.
-- Alcuni eventi hanno due federazioni (WWE e AAA, AEW e NJPW): il tema oggi mostra solo la prima.
-- I campi esposti dall'API sono solo data, arena, città e tag collegati: **nessun campo per i risultati**. Potrebbe essercene uno non esposto.
-- Eventi pubblici: 12 in programma e 97 passati. Tra i passati, 18 non hanno testo e 11 hanno già nel testo un titolo «Risultati di …».
+- **Filtro per data** (`pre_get_posts`): agisce su ogni elenco di `zw_event`, anche secondario. Con il tema di prima «Eventi conclusi» ripeteva quelli futuri e le pagine delle federazioni mostravano tutti gli eventi. Corretto: le query del tema usano `ignore_zw_events_date_filter`, previsto dal plugin.
+- **Sitemap**: per lo stesso filtro in produzione ci sono 12 eventi su 109. Con il tema nuovo e XML Sitemap & Google News 5.7.7 sullo staging ci sono tutti e 109.
+- **Riquadri nel testo**: il tema toglie la funzione del plugin, quindi scheda e notizie compaiono una volta sola.
+- **Stile di `[zw_upcoming_events_grid]`**: caricato solo dove c'è lo shortcode.
+- **Risultati**: il plugin non ha un campo. Il tema usa il paragrafo «Risultati di …» già presente nel testo (regole nel README).
+- **Dato da correggere in produzione**: `wwe-summerslam-2026-night-2` non ha la data.
+- **Da togliere dal server**: `zw-events-calendar-old`, copia vecchia nella cartella del plugin; senza estensione `.php` può essere letta come testo da chiunque conosca l'indirizzo. Non contiene chiavi.
 
-## Problemi del tema già visibili
+## Plugin di terzi
 
-- `archive-zw_event.php` ignora `?zw_events=` e mostra solo gli ultimi 12 eventi passati, senza paginazione: gli altri non sarebbero più raggiungibili dal calendario.
-- Le pagine `/federazione/…` usano le schede delle notizie, non quelle degli eventi.
+- Installati ma spenti sullo staging: Ad Inserter 2.8.22, Disqus 3.1.6, Contact Form 7 6.2.7, XML Sitemap & Google News 5.7.7 (provato solo per gli eventi).
+- Universal Star Rating non è installabile da wordpress.org, che lo dà come chiuso: serve la cartella dall'FTP.
 
 ## Rotte `zw/v1`
 
