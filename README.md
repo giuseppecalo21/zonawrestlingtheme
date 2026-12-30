@@ -18,6 +18,7 @@ Tema WordPress di [ZonaWrestling.net](https://zonawrestling.net/). Tema classico
 | --- | --- |
 | Valutazioni delle analisi | Lette e scritte negli stessi campi di tagDiv Newspaper: `td_post_theme_settings` (`has_review`, `p_review_stars` / `p_review_percents` / `p_review_points`, `review` per le considerazioni finali, il «Sommario» di Newspaper) e `td_review_key`. Nessuna migrazione. |
 | Sottotitolo degli articoli | Campo `td_subtitle` di Newspaper. Se è vuoto non compare nulla (nessun ripiego sul riassunto). |
+| Fonti e «In breve» | Campi del tema, facoltativi, nella schermata dell'articolo (`zw_fonti`, `zw_in_breve`). Compaiono nell'articolo e nel `NewsArticle`, anche quando lo stampa il plugin SEO del sito. |
 | Eventi | Plugin ZW Events Calendar: tipo `zw_event`, tassonomia `zw_federation`, campi `_zw_event_date`, `_zw_event_venue`, `_zw_event_city`, `_zw_event_related_tags`. Nella pagina evento il tema impagina da sé scheda e notizie (i riquadri del plugin vengono tolti) e mette la guida all'evento prima dell'elenco delle notizie. |
 | Stelline dei singoli match | Plugin Universal Star Rating (shortcode nel testo): resta attivo com'è. |
 | Commenti | Plugin Disqus: il tema chiama il normale modulo commenti, che Disqus sostituisce. I suoi script partono solo quando il lettore si avvicina ai commenti. |

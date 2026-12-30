@@ -10,9 +10,9 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 - Prima di dire che qualcosa funziona, provalo sullo staging (HTML, screenshot, Lighthouse). Se non hai potuto provarlo, dillo chiaramente.
 - Sul sito di produzione non si scrive nulla senza chiedere.
 
-## Stato (23 novembre 2026)
+## Stato (30 dicembre 2026)
 
-- Versione **1.2.0**, caricata sullo staging (commit `d73bd9a`).
+- Versione **1.2.0** più le modifiche per la citabilità AI, sullo staging (commit `9b9ef40`, branch `claude/ecstatic-ramanujan-cn2jyl`).
 - Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Contiene tutto il lavoro: i vecchi branch `claude/...` sono superati.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
@@ -31,6 +31,12 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 - Il **plugin custom Gemini/SEO** stampa meta description, Open Graph, X e uno `NewsArticle`. Newspaper stampa Open Graph doppi (difettosi) e il BreadcrumbList. Il tema stampa questi tag solo se mancano nell'`<head>` (`inc/seo.php`, `inc/schema.php`).
 - Disqus 3.1.6 (il tema ne fa partire gli script vicino ai commenti), consenso Clickio + ProjectADV, AdSense, Prebid.
 - Giuseppe può dare accesso alla produzione: servirà per adattare il tema al plugin eventi vero (ZW Events Calendar), ai suoi campi e alle categorie reali. Oggi lo staging usa un plugin sostituto (`dev/zw-events-stub/`).
+
+## Citabilità AI (chat dedicata)
+
+- Fatto: campo «Fonti» (`zw_fonti`, una per riga: `Nome | URL`) a fine articolo; «Ultima modifica» sotto la firma se l'articolo è toccato oltre 10 minuti dopo l'uscita; «In breve» e fonti nel `NewsArticle` (`abstract`, `citation`). Se il `NewsArticle` è di un plugin, il tema lo completa invece di duplicarlo (`zw_schema_complete_article`): logo del publisher, lingua, entità nel titolo.
+- Da chiarire con managedserver.it: in produzione le richieste con user agent GPTBot, ChatGPT-User, ClaudeBot, CCBot, Amazonbot e Bytespider vengono interrotte (prova del 28/12 da un IP non ufficiale: può essere un filtro contro i crawler falsi).
+- I plugin di Giuseppe non presenti sullo staging e le schede evento con i risultati sono seguiti in un'altra chat.
 
 ## Fatto di recente
 
