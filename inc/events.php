@@ -42,6 +42,7 @@ function zw_event( $event ) {
 	$terms = get_the_terms( $event, 'zw_federation' );
 	$ts    = preg_match( '/^\d{4}-\d{2}-\d{2}/', $date ) ? strtotime( substr( $date, 0, 10 ) . ' 12:00:00 UTC' ) : 0;
 	$start = zw_event_start( $event->ID );
+	$feds  = ( $terms && ! is_wp_error( $terms ) ) ? array_values( $terms ) : array();
 
 	return array(
 		'id'       => $event->ID,
@@ -56,7 +57,8 @@ function zw_event( $event ) {
 		'venue'    => $venue,
 		'city'     => $city,
 		'place'    => implode( ' • ', array_filter( array( $venue, $city ) ) ),
-		'fed'      => ( $terms && ! is_wp_error( $terms ) ) ? $terms[0]->name : '',
+		'feds'     => $feds, // Uno show può avere più federazioni (es. AEW x NJPW Forbidden Door).
+		'fed'      => implode( ' / ', wp_list_pluck( $feds, 'name' ) ),
 		'thumb'    => (int) get_post_thumbnail_id( $event ),
 		// Inizio in Italia (se indicato): ISO 8601 con fuso, testo e timestamp.
 		'start'     => $start ? $start->format( 'c' ) : '',
@@ -122,6 +124,45 @@ function zw_event_countdown( $event_data, $prefix = 'Tra' ) {
 	return sprintf( '%s %d giorni', $prefix, $days );
 }
 
+/*
+ * Il plugin filtra per data TUTTI gli elenchi di eventi secondo ?zw_events= (senza
+ * parametro: solo quelli in programma). Le query del tema dicono da sé che cosa
+ * vogliono, quindi chiedono di essere lasciate stare con questo parametro, previsto
+ * dal plugin. Altrimenti gli eventi conclusi risulterebbero uguali ai prossimi, e una
+ * visita con ?zw_events=past finirebbe nella cache dei blocchi della home.
+ */
+const ZW_EVENT_NO_FILTER = 'ignore_zw_events_date_filter';
+
+/** Elenco richiesto dal lettore: 'upcoming' (predefinito), 'past' o 'all', come nel plugin. */
+function zw_event_mode() {
+	$mode = isset( $_GET['zw_events'] ) ? sanitize_key( wp_unslash( $_GET['zw_events'] ) ) : ''; // phpcs:ignore
+	return in_array( $mode, array( 'past', 'all' ), true ) ? $mode : 'upcoming';
+}
+
+/** Ultimi eventi conclusi, dal più recente; facoltativo: solo di una federazione (ID). */
+function zw_past_events( $count = 8, $federation = 0 ) {
+	if ( ! zw_events_active() ) {
+		return array();
+	}
+	$args = array(
+		'post_type'        => ZW_EVENT_TYPE,
+		'posts_per_page'   => $count,
+		'meta_key'         => '_zw_event_date',
+		'orderby'          => 'meta_value',
+		'order'            => 'DESC',
+		'meta_query'       => array(
+			'relation' => 'AND',
+			array( 'key' => '_zw_event_date', 'value' => zw_today(), 'compare' => '<', 'type' => 'CHAR' ),
+			array( 'key' => '_zw_event_date', 'value' => '', 'compare' => '!=' ),
+		),
+		ZW_EVENT_NO_FILTER => true,
+	);
+	if ( $federation ) {
+		$args['tax_query'] = array( array( 'taxonomy' => 'zw_federation', 'terms' => (int) $federation ) );
+	}
+	return array_values( array_filter( array_map( 'zw_event', zw_posts( $args ) ) ) );
+}
+
 /** Prossimi eventi, dal più vicino. */
 function zw_upcoming_events( $count = 4 ) {
 	if ( ! zw_events_active() ) {
@@ -135,6 +176,7 @@ function zw_upcoming_events( $count = 4 ) {
 		'meta_query'     => array(
 			array( 'key' => '_zw_event_date', 'value' => zw_today(), 'compare' => '>=', 'type' => 'CHAR' ),
 		),
+		ZW_EVENT_NO_FILTER => true,
 	) );
 	return array_values( array_filter( array_map( 'zw_event', $posts ) ) );
 }
@@ -242,13 +284,39 @@ function zw_event_news_count( $event_id ) {
 	return $count;
 }
 
-// Nell'archivio eventi il template fa le proprie liste (prossimi / passati).
+// Calendario e pagine delle federazioni: data e ordine li imposta il plugin, il tema solo quanti per pagina.
 add_action( 'pre_get_posts', function ( $query ) {
-	if ( ! is_admin() && $query->is_main_query() && $query->is_post_type_archive( ZW_EVENT_TYPE ) ) {
-		$query->set( 'posts_per_page', 1 );
-		$query->set( 'no_found_rows', true );
+	if ( ! is_admin() && $query->is_main_query() && ! $query->is_feed() && ( $query->is_post_type_archive( ZW_EVENT_TYPE ) || $query->is_tax( 'zw_federation' ) ) ) {
+		$query->set( 'posts_per_page', 24 );
 	}
 } );
+
+// Nelle sitemap devono esserci tutti gli eventi: con il filtro del plugin sparirebbero quelli conclusi.
+add_action( 'pre_get_posts', function ( $query ) {
+	if ( 0 === strpos( (string) $query->get( 'feed' ), 'sitemap' ) ) { // XML Sitemap & Google News.
+		$query->set( ZW_EVENT_NO_FILTER, true );
+	}
+}, 1 );
+add_filter( 'wp_sitemaps_posts_query_args', function ( $args ) { // Sitemap di WordPress.
+	$args[ ZW_EVENT_NO_FILTER ] = true;
+	return $args;
+} );
+
+// Titolo della scheda del browser per l'elenco degli eventi conclusi.
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( 'past' === zw_event_mode() && ( is_post_type_archive( ZW_EVENT_TYPE ) || is_tax( 'zw_federation' ) ) ) {
+		$parts['title'] = is_tax() ? 'Eventi ' . single_term_title( '', false ) . ' conclusi' : 'Eventi conclusi';
+	}
+	return $parts;
+} );
+
+// Lo stile della griglia [zw_upcoming_events_grid] serve solo dove c'è lo shortcode, non in ogni pagina.
+add_action( 'wp_enqueue_scripts', function () {
+	$post = is_singular() ? get_queried_object() : null;
+	if ( ! $post instanceof WP_Post || ! has_shortcode( $post->post_content, 'zw_upcoming_events_grid' ) ) {
+		wp_dequeue_style( 'zw-events-grid' );
+	}
+}, 100 );
 
 /* ---------------------------------------------------------------------------
  * Campo "Inizio in Italia" nella schermata dell'evento.
@@ -288,15 +356,49 @@ function zw_event_tag_slugs( $event_id ) {
 }
 
 /**
- * Il tema impagina da sé scheda e notizie dell'evento: i riquadri che il plugin
- * aggiunge in fondo al testo ("Dettagli evento", "Tutte le news su questo evento")
- * vengono tolti, così non compaiono due volte.
+ * Risultati di un evento: SOLO quelli scritti nel testo, sotto un titolo che comincia
+ * con "Risultati" (per esempio "Risultati di AEW Worlds End 2026"). Il tema non li
+ * ricava da nessun'altra parte: se il titolo non c'è, non mostra nulla.
+ *
+ * @return array|null [ 'post' => ID dell'articolo del sito collegato in quel paragrafo, o 0 ]
  */
+function zw_event_results( $event_id ) {
+	$content = (string) get_post_field( 'post_content', $event_id );
+	if ( ! preg_match( '#<h([23])\b[^>]*>\s*(?:<[^>]+>\s*)*Risultati\b.*?</h\1>(.*?)(?=<h[23]\b|$)#isu', $content, $m ) || '' === trim( wp_strip_all_tags( $m[2] ) ) ) {
+		return null;
+	}
+	$article = 0;
+	if ( preg_match_all( '#<a\b[^>]*href=["\']([^"\']+)["\']#i', $m[2], $links ) ) {
+		foreach ( $links[1] as $url ) {
+			$id = url_to_postid( html_entity_decode( $url ) );
+			if ( $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id ) && preg_match( '/\brisultati\b/iu', get_the_title( $id ) ) ) {
+				$article = $id;
+				break;
+			}
+		}
+	}
+	return array( 'post' => $article );
+}
+
+/**
+ * Il tema impagina da sé scheda e notizie dell'evento: il plugin non deve aggiungere
+ * al testo i suoi riquadri ("Dettagli evento", "Tutte le news su questo evento").
+ * Si toglie la sua funzione, che farebbe anche una query in più; se un giorno
+ * cambiasse nome, i riquadri vengono comunque tolti dal testo.
+ */
+add_action( 'template_redirect', function () {
+	if ( is_singular( ZW_EVENT_TYPE ) ) {
+		remove_filter( 'the_content', 'zw_events_append_details_and_news_to_content', 10 );
+	}
+} );
+
 add_filter( 'the_content', function ( $content ) {
 	if ( ! is_singular( ZW_EVENT_TYPE ) || ! in_the_loop() || ! is_main_query() ) {
 		return $content;
 	}
-	return preg_replace( '#<section[^>]*class="[^"]*\bzw-event-(?:meta|news)-box\b[^"]*"[^>]*>.*?</section>#s', '', $content );
+	$content = preg_replace( '#<section[^>]*class="[^"]*\bzw-event-(?:meta|news)-box\b[^"]*"[^>]*>.*?</section>#s', '', $content );
+	// Punto d'arrivo del pulsante "Risultati".
+	return preg_replace( '#(<h[23]\b[^>]*>\s*(?:<[^>]+>\s*)*Risultati\b)#iu', '<span id="risultati" class="block scroll-mt-6"></span>$1', $content, 1 );
 }, PHP_INT_MAX );
 
 // Dati strutturati dell'evento (schema.org SportsEvent).
@@ -335,8 +437,22 @@ add_action( 'wp_head', function () {
 			'address' => $event['city'] ? $event['city'] : $event['venue'],
 		);
 	}
-	if ( $event['fed'] ) {
-		$data['organizer'] = array( '@type' => 'Organization', 'name' => $event['fed'] );
+	if ( $event['feds'] ) {
+		$organizers = array();
+		foreach ( $event['feds'] as $fed ) {
+			$organizers[] = array( '@type' => 'Organization', 'name' => html_entity_decode( $fed->name, ENT_QUOTES, 'UTF-8' ) );
+		}
+		$data['organizer'] = 1 === count( $organizers ) ? $organizers[0] : $organizers;
+	}
+	// Evento concluso: l'articolo con i risultati collegato nel testo dalla redazione.
+	$results = 'past' === zw_event_status( $event ) ? zw_event_results( $event['id'] ) : null;
+	if ( $results && $results['post'] ) {
+		$data['subjectOf'] = array(
+			'@type'         => 'NewsArticle',
+			'headline'      => html_entity_decode( wp_strip_all_tags( get_the_title( $results['post'] ) ), ENT_QUOTES, 'UTF-8' ),
+			'url'           => get_permalink( $results['post'] ),
+			'datePublished' => get_the_date( 'c', $results['post'] ),
+		);
 	}
 	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }, 21 );

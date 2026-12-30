@@ -17,8 +17,7 @@ $zw_status = $zw_event ? zw_event_status( $zw_event ) : '';
 $zw_count  = $zw_event ? zw_event_news_count( $zw_event['id'] ) : 0;
 $zw_tags   = $zw_event ? zw_event_tag_slugs( $zw_event['id'] ) : array();
 $zw_feed   = $zw_tags ? zw_feed( array( 'tags' => $zw_tags, 'per_page' => 12 ) ) : array( 'html' => '', 'has_more' => false, 'count' => 0 );
-$zw_feds   = get_the_terms( get_the_ID(), 'zw_federation' );
-$zw_fed    = ( $zw_feds && ! is_wp_error( $zw_feds ) ) ? $zw_feds[0] : null;
+$zw_result = 'past' === $zw_status ? zw_event_results( $zw_event['id'] ) : null;
 $zw_name   = wp_strip_all_tags( get_the_title() );
 
 $zw_status_label = array(
@@ -79,9 +78,12 @@ zw_stage_open();
 					</div>
 				<?php endif; ?>
 
+				<?php if ( $zw_result ) : ?>
+					<a href="#risultati" class="mt-7 mr-2 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-zw-red text-white hover:bg-white hover:text-zw-ink font-sofia font-extrabold text-sm transition-all">Risultati</a>
+				<?php endif; ?>
 				<?php if ( $zw_count ) : ?>
 					<a href="#notizie-evento" class="mt-7 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-zw-ink hover:bg-zw-red hover:text-white font-sofia font-extrabold text-sm transition-all">
-						<?php echo esc_html( 'past' === $zw_status ? 'Risultati e notizie' : 'Tutte le notizie' ); ?>
+						Tutte le notizie
 						<span class="px-2 py-0.5 rounded-full bg-zw-ink/10 text-xs"><?php echo (int) $zw_count; ?></span>
 					</a>
 				<?php endif; ?>
@@ -116,7 +118,7 @@ zw_stage_open();
 		if ( $zw_event['city'] ) {
 			$zw_facts[] = array( 'globe', 'Città / Paese', $zw_event['city'], '' );
 		}
-		if ( $zw_fed ) {
+		foreach ( $zw_event['feds'] as $zw_fed ) {
 			$zw_facts[] = array( 'flame', 'Federazione', $zw_fed->name, get_term_link( $zw_fed ) );
 		}
 		if ( $zw_count ) {
