@@ -45,6 +45,12 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
   - copertina al posto degli iframe di YouTube nel testo;
   - pulizia dei transient.
 
+## Plugin ZW Statistiche (prototipo, 30 dicembre 2026)
+
+- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
+- Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
+- Da confermare con Giuseppe: Collision nelle settimane del 17 ottobre, 14 novembre e 19 dicembre 2026 (nessun report: finché non si chiarisce, i dati AEW restano fermi e i box AEW non escono).
+
 ## Aperto
 
 - Da verificare in produzione: banner Clickio con il reset CSS di Tailwind; che il preload LCP di WP Rocket usi la stessa variante del `srcset`; esclusione del cookie di anteprima da WP Rocket **e** da Varnish.
