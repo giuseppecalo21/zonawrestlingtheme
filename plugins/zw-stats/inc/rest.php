@@ -76,6 +76,13 @@ add_action( 'rest_api_init', function () {
 			return $s ? $s + array( 'text' => zw_stats_sentences( $s ) ) : new WP_Error( 'zw_stats_none', 'Nessun dato per questo nome', array( 'status' => 404 ) );
 		},
 	) );
+	register_rest_route( 'zw-stats/v1', '/mail', array( // Prova: invia subito gli avvisi aperti.
+		'methods'             => 'POST',
+		'permission_callback' => $auth,
+		'callback'            => function () {
+			return zw_stats_mail_alerts( true );
+		},
+	) );
 	register_rest_route( 'zw-stats/v1', '/do/(?P<action>rebuild|options|fix|unfix|noair|air)', array(
 		'methods'             => 'POST',
 		'permission_callback' => $auth,

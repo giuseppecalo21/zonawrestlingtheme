@@ -377,23 +377,32 @@ function zw_stats_match_text( $m, $where = true, $short = false ) {
 	return $text;
 }
 
-/** Avviso via email, solo se è cambiato qualcosa dall'ultimo. */
-function zw_stats_mail_alerts() {
+/** Avviso via email, solo se è cambiato qualcosa dall'ultimo ($force = invia comunque). Restituisce l'esito. */
+function zw_stats_mail_alerts( $force = false ) {
 	$o = zw_stats_options();
 	$h = zw_stats_health();
 	if ( ! is_email( $o['email'] ) || ! $h['alerts'] ) {
-		return;
+		return array( 'sent' => false, 'error' => is_email( $o['email'] ) ? 'Nessun avviso da inviare' : 'Nessun indirizzo' );
 	}
 	$sign = md5( wp_json_encode( $h['alerts'] ) );
-	if ( get_option( 'zw_stats_mailed' ) === $sign ) {
-		return;
+	if ( ! $force && get_option( 'zw_stats_mailed' ) === $sign ) {
+		return array( 'sent' => false, 'error' => 'Nessuna novità' );
 	}
 	$body = "Statistiche ZW: cose da controllare\n\n";
 	foreach ( $h['alerts'] as $a ) {
-		$body .= '- ' . zw_stats_day( $a['date'] ) . ' — ' . $a['text'] . ( empty( $a['raw'] ) ? '' : "\n  " . $a['raw'] ) . "\n";
+		$body .= '- ' . zw_stats_day( $a['date'] ) . ' — ' . $a['text'] . ( empty( $a['raw'] ) ? '' : "\n  " . $a['raw'] ) . ( empty( $a['post'] ) ? '' : "\n  " . get_permalink( $a['post'] ) ) . "\n\n";
 	}
-	$body .= "\n" . admin_url( 'tools.php?page=zw-stats' ) . "\n";
-	if ( wp_mail( $o['email'], 'Statistiche ZW: ' . count( $h['alerts'] ) . ' cose da controllare', $body ) ) {
+	$body .= 'Per correggere: ' . admin_url( 'tools.php?page=zw-stats' ) . "\n";
+	$error = '';
+	$catch = function ( $e ) use ( &$error ) {
+		$error = $e->get_error_message();
+	};
+	$n = count( $h['alerts'] );
+	add_action( 'wp_mail_failed', $catch );
+	$sent = wp_mail( $o['email'], 'Statistiche ZW: ' . ( 1 === $n ? '1 cosa' : $n . ' cose' ) . ' da controllare', $body );
+	remove_action( 'wp_mail_failed', $catch );
+	if ( $sent ) {
 		update_option( 'zw_stats_mailed', $sign, false );
 	}
+	return array( 'sent' => $sent, 'error' => $error );
 }
