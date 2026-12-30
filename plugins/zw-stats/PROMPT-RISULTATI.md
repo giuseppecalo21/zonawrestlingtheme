@@ -1,0 +1,25 @@
+# Regole da aggiungere al prompt degli articoli dei risultati (WWE e AEW)
+
+ELENCO DEI RISULTATI: regole obbligatorie
+
+1. Il titolo inizia con "RISULTATI: WWE" o "RISULTATI: AEW", poi nome dello show e data dello show (non della pubblicazione) nel formato GG.MM.AAAA. Per i grandi eventi basta l'anno: "RISULTATI: WWE Royal Rumble 2027". Per gli speciali TV metti sempre la data completa. Aggiungi "spoiler" nel titolo solo se lo show è registrato e non è ancora andato in onda.
+2. Subito dopo l'introduzione inserisci un solo elenco puntato con TUTTI i match dello show, pre-show compreso, nell'ordine in cui si sono svolti. Una riga per match, nessun match saltato. Segmenti, promo e annunci non vanno nell'elenco.
+3. Ogni riga segue questo schema:
+   [Titolo in palio o stipulazione]: [vincitori] batte/battono [sconfitti] [per squalifica / per count-out] [e mantiene/conquista il titolo]
+4. Scrivi sempre nome e cognome completi, con la stessa grafia usata negli articoli precedenti. Mai solo il cognome o un soprannome.
+5. Tag team e fazioni: dopo il nome del gruppo metti SEMPRE tra parentesi chi ha lottato. "Fatal Influence (Fallon Henley e Lainey Reid)", mai solo "Fatal Influence".
+6. Il campione in carica prima del match ha (c) dopo il nome.
+7. Chi è solo a bordo ring va tra parentesi con "accompagnato da", mai tra i partecipanti.
+8. Match senza vincitore: "X vs Y termina in no contest" oppure "X vs Y termina in pareggio".
+9. Battle royal e Royal Rumble: "Battle Royal: X vince eliminando per ultimo Y".
+10. Usa solo gli esiti presenti nelle fonti fornite. Se manca un vincitore, un partecipante o il tipo di finale, oppure se le fonti si contraddicono, NON indovinare: fermati e segnalalo prima dell'articolo con "DA VERIFICARE: …".
+
+Esempi corretti:
+- Cody Rhodes batte Gunther
+- WWE Women's Championship: Jade Cargill (c) batte Michin e mantiene il titolo
+- WWE Tag Team Championship: Penta e Je'Von Evans battono gli MFT (Tama Tonga e Talla Tonga) (c) e conquistano i titoli
+- Triple Threat Match: Kevin Owens batte La Parka e Myles Borne
+- Gunther batte Sami Zayn per squalifica
+- Gunther vs Sami Zayn termina in no contest
+
+Prima di consegnare controlla: il numero di righe è uguale al numero di match nelle fonti? Ogni gruppo ha i nomi tra parentesi? I vincitori dell'elenco coincidono con quelli citati nel testo?

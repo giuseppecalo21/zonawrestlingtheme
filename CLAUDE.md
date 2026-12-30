@@ -50,6 +50,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 - `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
 - Deciso: Worlds Collide, John Cena Classic e Saturday Night's Main Event contano come match televisivi. In produzione mancano i loro articoli in Risultati (sullo staging li crea `dev/add-specials.py`) e il John Cena Classic non è in calendario.
+- Giuseppe scrive gran parte dei risultati con l'AI senza rileggerli: vuole gli avvisi via email (indirizzo da avere, invio da provare) e un prompt coerente. Regole da aggiungere al suo prompt: `plugins/zw-stats/PROMPT-RISULTATI.md` (esempi provati con il parser).
 - Deciso: il plugin non svuota la cache; i numeri si aggiornano quando scade la copia della pagina (il box riporta la data dei dati). Prima della produzione: provare le email di avviso.
 - Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 
