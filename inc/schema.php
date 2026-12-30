@@ -28,7 +28,7 @@ function zw_schema_organization() {
 		'@id'          => zw_schema_org_id(),
 		'name'         => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
 		'url'          => home_url( '/' ),
-		'foundingDate' => '2001',
+		'foundingDate' => '2004',
 	);
 	$logo_id = (int) get_theme_mod( 'custom_logo' );
 	$logo    = $logo_id ? wp_get_attachment_image_src( $logo_id, 'full' ) : false;

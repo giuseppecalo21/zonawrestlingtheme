@@ -34,6 +34,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Citabilità AI (chat dedicata)
 
+- Anno di nascita del sito: **2004**, come sezione wrestling di Play.it USA (lo dicono Giuseppe e l'articolo https://zonawrestling.net/chiedilo-a-zona-wrestling-191/). La pagina «Chi siamo» in produzione dice ancora 2007.
 - Fatto: campo «Fonti» (`zw_fonti`, una per riga: `Nome | URL`) a fine articolo; «Ultima modifica» sotto la firma se l'articolo è toccato oltre 10 minuti dopo l'uscita; «In breve» e fonti nel `NewsArticle` (`abstract`, `citation`). Se il `NewsArticle` è di un plugin, il tema lo completa invece di duplicarlo (`zw_schema_complete_article`): logo del publisher, lingua, entità nel titolo.
 - Da chiarire con managedserver.it: in produzione le richieste con user agent GPTBot, ChatGPT-User, ClaudeBot, CCBot, Amazonbot e Bytespider vengono interrotte (prova del 28/12 da un IP non ufficiale: può essere un filtro contro i crawler falsi).
 - I plugin di Giuseppe non presenti sullo staging e le schede evento con i risultati sono seguiti in un'altra chat.
