@@ -38,7 +38,7 @@ function zw_stats_do( $action, $args ) {
 			break;
 		case 'noair': // Puntata non andata in onda.
 			$list = (array) get_option( 'zw_stats_noair', array() );
-			if ( preg_match( '/^(?:[A-Za-z]+\|\d{4}-W\d{2}|taped\|\d+)$/', (string) $args['week'] ) ) {
+			if ( preg_match( '/^(?:[A-Za-z]+\|\d{4}-W\d{2}|(?:taped|event)\|\d+)$/', (string) $args['week'] ) ) {
 				$list[] = $args['week'];
 				update_option( 'zw_stats_noair', array_values( array_unique( $list ) ), false );
 			}

@@ -392,6 +392,22 @@ function zw_stats_show( $title ) {
 	return $show;
 }
 
+/** Parole che distinguono un evento: senza federazione, anno e parole generiche. */
+function zw_stats_event_words( $name ) {
+	$words = explode( ' ', zw_stats_key( $name ) );
+	return array_values( array_unique( array_filter( $words, function ( $w ) {
+		return mb_strlen( $w ) > 1 && ! preg_match( '/^(?:\d{4}|risultati|wwe|aew|nxt|the|in|at|of|a|di|il|la|night|notte|part|parte)$/', $w );
+	} ) ) );
+}
+
+/** Stesso evento? Almeno metà delle parole del nome più corto devono coincidere ("Survivor Series" = "Survivor Series WarGames"). */
+function zw_stats_same_event( $a, $b ) {
+	$x = zw_stats_event_words( $a );
+	$y = zw_stats_event_words( $b );
+	$n = min( count( $x ), count( $y ) );
+	return $n > 0 && count( array_intersect( $x, $y ) ) * 2 > $n - ( 2 === $n ? 0 : 1 );
+}
+
 /** Data scritta per esteso nell'introduzione ("23 dicembre 2026"), se vicina alla pubblicazione. */
 function zw_stats_intro_date( $html, $published ) {
 	$months = array( 'gennaio' => 1, 'febbraio' => 2, 'marzo' => 3, 'aprile' => 4, 'maggio' => 5, 'giugno' => 6, 'luglio' => 7, 'agosto' => 8, 'settembre' => 9, 'ottobre' => 10, 'novembre' => 11, 'dicembre' => 12 );

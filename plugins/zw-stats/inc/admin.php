@@ -45,13 +45,15 @@ function zw_stats_admin_page() {
 	foreach ( $h['until'] as $fed => $day ) {
 		echo esc_html( $fed ) . ': ' . ( $day ? 'dati completi fino al <strong>' . esc_html( zw_stats_day( $day ) ) . '</strong>. ' : 'nessun dato. ' );
 	}
+	$ev = isset( $h['events'] ) ? (int) $h['events'] : 0;
+	echo $ev < 0 ? '<strong>Calendario eventi non trovato: i pay-per-view senza risultati non vengono segnalati.</strong>' : 'Eventi del calendario controllati: <strong>' . $ev . '</strong>.'; // phpcs:ignore
 	echo '</p>';
 
 	echo '<h2>Da controllare (' . count( $h['alerts'] ) . ')</h2>';
 	if ( ! $h['alerts'] ) {
 		echo '<p>Tutto in ordine.</p>';
 	} else {
-		echo '<p>Una riga incerta ferma solo il box dei wrestler coinvolti. Una puntata mancante ferma i dati di quella federazione al giorno prima.</p>';
+		echo '<p>Una riga incerta ferma solo il box dei wrestler coinvolti. Una puntata o un evento mancante ferma i dati di quella federazione al giorno prima.</p>';
 		echo '<table class="widefat striped"><thead><tr><th style="width:110px">Data</th><th>Cosa</th><th style="width:48%">Come risolvere</th></tr></thead><tbody>';
 		foreach ( $h['alerts'] as $a ) {
 			echo '<tr><td>' . esc_html( gmdate( 'd.m.Y', strtotime( $a['date'] ) ) ) . '</td><td><strong>' . esc_html( $a['text'] ) . '</strong>';
@@ -62,7 +64,9 @@ function zw_stats_admin_page() {
 				echo '<br><a href="' . esc_url( (string) get_edit_post_link( $a['post'] ) ) . '">Modifica il report</a> · <a href="' . esc_url( get_permalink( $a['post'] ) ) . '">Vedi</a>';
 			}
 			echo '</td><td>';
-			if ( 'missing' === $a['type'] ) {
+			if ( 'event' === $a['type'] ) {
+				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Non serve</button> <span class="description">oppure pubblica i risultati (o correggi la data nel calendario)</span>' ); // phpcs:ignore
+			} elseif ( 'missing' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Non è andata in onda</button> <span class="description">oppure pubblica il report</span>' ); // phpcs:ignore
 			} elseif ( 'taped' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">L’elenco è completo</button>' ); // phpcs:ignore
@@ -82,7 +86,7 @@ function zw_stats_admin_page() {
 		echo '<h2>Scelte fatte a mano</h2><table class="widefat striped"><tbody>';
 		foreach ( $noair as $w ) {
 			list( $show, $week ) = explode( '|', $w );
-			echo '<tr><td>' . esc_html( 'taped' === $show ? get_the_title( (int) $week ) . ': elenco completo' : $show . ', settimana ' . substr( $week, 6 ) . ' del ' . substr( $week, 0, 4 ) . ': non andata in onda' ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
+			echo '<tr><td>' . esc_html( 'taped' === $show ? get_the_title( (int) $week ) . ': elenco completo' : ( 'event' === $show ? get_the_title( (int) $week ) . ': da non controllare' : $show . ', settimana ' . substr( $week, 6 ) . ' del ' . substr( $week, 0, 4 ) . ': non andata in onda' ) ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
 		}
 		foreach ( $fixes as $id => $text ) {
 			$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT raw FROM ' . zw_stats_table( 'matches' ) . ' WHERE line_id = %s LIMIT 1', $id ) ); // phpcs:ignore

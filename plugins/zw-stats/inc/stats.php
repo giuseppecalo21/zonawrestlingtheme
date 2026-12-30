@@ -88,6 +88,13 @@ function zw_stats_refresh_health() {
 		}
 	}
 
+	$events = zw_stats_calendar();
+	foreach ( $events as $e ) {
+		if ( 'AEW' === $e['fed'] ) {
+			$ppv[ gmdate( 'o-\WW', strtotime( $e['date'] ) ) ] = 1;
+		}
+	}
+
 	// Puntate mancanti. Due giorni di margine per pubblicare il report.
 	$until = array( 'WWE' => '9999-12-31', 'AEW' => '9999-12-31' );
 	$start = zw_stats_start();
@@ -107,6 +114,33 @@ function zw_stats_refresh_health() {
 			$until[ $info[0] ] = min( $until[ $info[0] ], gmdate( 'Y-m-d', $ts - DAY_IN_SECONDS ) );
 		}
 	}
+	// Grandi eventi in calendario senza risultati.
+	$done = array(); // Con il titolo dell'articolo si riconoscono anche gli speciali dentro gli show settimanali ("Dynamite Grand Slam France").
+	foreach ( $rows as $r ) {
+		if ( ! isset( $done[ $r->post_id ] ) ) {
+			$done[ $r->post_id ] = array( $r->fed, get_post_field( 'post_title', $r->post_id ), strtotime( $r->show_date ) );
+		}
+	}
+	$checked = 0;
+	foreach ( $events as $e ) {
+		$id = 'event|' . $e['id'];
+		if ( $e['date'] < $start || $e['date'] > $limit ) {
+			continue;
+		}
+		$checked++;
+		if ( in_array( $id, $noair, true ) ) {
+			continue;
+		}
+		foreach ( $done as $p ) {
+			$days = ( $p[2] - strtotime( $e['date'] ) ) / DAY_IN_SECONDS;
+			if ( $p[0] === $e['fed'] && $days >= -1 && $days <= 2 && zw_stats_same_event( $p[1], $e['title'] ) ) {
+				continue 2;
+			}
+		}
+		$alerts[]          = array( 'type' => 'event', 'post' => 0, 'fed' => $e['fed'], 'date' => $e['date'], 'week' => $id, 'text' => $e['title'] . ': l’evento è in calendario, ma mancano i risultati' );
+		$until[ $e['fed'] ] = min( $until[ $e['fed'] ], gmdate( 'Y-m-d', strtotime( $e['date'] ) - DAY_IN_SECONDS ) );
+	}
+
 	// Risultati presi dalle registrazioni: l'elenco può non avere tutti i match poi trasmessi. Si aspetta una conferma.
 	foreach ( array_filter( $taped ) as $post_id => $info ) {
 		$id = 'taped|' . $post_id;
@@ -121,7 +155,7 @@ function zw_stats_refresh_health() {
 	usort( $alerts, function ( $a, $b ) {
 		return strcmp( $a['date'], $b['date'] );
 	} );
-	$health = array( 'alerts' => $alerts, 'until' => $until, 'blocked' => $blocked, 'duplicates' => array_keys( $dup ), 'checked' => wp_date( 'Y-m-d H:i' ) );
+	$health = array( 'alerts' => $alerts, 'until' => $until, 'blocked' => $blocked, 'duplicates' => array_keys( $dup ), 'events' => post_type_exists( 'zw_event' ) ? $checked : -1, 'checked' => wp_date( 'Y-m-d H:i' ) );
 	update_option( 'zw_stats_health', $health, false );
 	return $health;
 }
