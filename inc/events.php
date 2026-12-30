@@ -376,7 +376,7 @@ function zw_event_results( $event_id ) {
 				continue;
 			}
 			$id = url_to_postid( $url );
-			if ( ! $id ) { // Collegamento con una vecchia struttura dell'indirizzo: basta lo slug.
+			if ( ! $id || 'post' !== get_post_type( $id ) ) { // Vecchio indirizzo, o immagine con lo stesso nome: si cerca lo slug.
 				$page = get_page_by_path( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ), OBJECT, 'post' );
 				$id   = $page ? $page->ID : 0;
 			}
