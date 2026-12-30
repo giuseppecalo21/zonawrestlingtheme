@@ -388,7 +388,7 @@ function zw_stats_show( $title ) {
 		return $show;
 	}
 	// Speciali televisivi: contano come match TV, non come premium live event (scelta di Giuseppe).
-	$show['type']    = preg_match( '/worlds collide|john cena classic/iu', $t ) ? 'tv' : 'ple';
+	$show['type']    = preg_match( '/worlds collide|john cena classic|saturday night\W?s main event|\bSNME\b/iu', $t ) ? 'tv' : 'ple';
 	$show['special'] = true;
 	$show['show']    = trim( preg_replace( array( '/^RISULTATI\s*:?\s*(?:(?:WWE|AEW)\s+)?/iu', '/\s*(?:del\s+)?\d{1,2}[.\/]\d{1,2}[.\/]\d{4}/u' ), '', $t ) );
 	return $show;
@@ -396,7 +396,7 @@ function zw_stats_show( $title ) {
 
 /** Parole che distinguono un evento: senza federazione, anno e parole generiche. */
 function zw_stats_event_words( $name ) {
-	$words = explode( ' ', zw_stats_key( $name ) );
+	$words = explode( ' ', zw_stats_key( preg_replace( '/\bSNME\b/iu', 'Saturday Night’s Main Event', $name ) ) );
 	return array_values( array_unique( array_filter( $words, function ( $w ) {
 		return mb_strlen( $w ) > 1 && ! preg_match( '/^(?:\d{4}|risultati|wwe|aew|nxt|the|in|at|of|a|di|il|la|night|notte|part|parte)$/', $w );
 	} ) ) );

@@ -9,7 +9,7 @@ Nessuna AI: regole fisse per leggere le righe, modelli fissi per le frasi.
 
 ## Cosa conta
 
-- Gli speciali Worlds Collide e John Cena Classic valgono come match televisivi (scelta di Giuseppe): servono un articolo "RISULTATI: …" e, per il controllo, l'evento in calendario.
+- Gli speciali Worlds Collide, John Cena Classic e Saturday Night's Main Event valgono come match televisivi (scelta di Giuseppe): servono un articolo "RISULTATI: …" e, per il controllo, l'evento in calendario.
 - Raw, SmackDown, NXT, Dynamite, Collision e i premium live event / pay-per-view (pre-show compresi). Fuori: live event, Main Event, Evolve, ROH, altre federazioni.
 - Battle royal e Royal Rumble non entrano nel conto: i report dicono chi ha vinto, non tutti i partecipanti.
 - No contest e pareggi sono match "senza vincitore". Nei match a più persone, tutti quelli battuti risultano sconfitti.
