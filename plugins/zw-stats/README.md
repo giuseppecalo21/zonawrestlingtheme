@@ -24,6 +24,7 @@ Si risolve da **Strumenti → Statistiche ZW**: riscrivere la riga (solo per il 
 ## Limiti noti
 
 - Un **premium live event** o pay-per-view senza report NON viene segnalato: solo gli show settimanali hanno un giorno fisso. Si potrà incrociare con il calendario eventi.
+- Si leggono solo gli articoli in **Risultati** con titolo "RISULTATI: …". "Worlds Collide Doomsday, registrato stanotte, tutti i risultati" (16.12.2026) è nella categoria WWE e quindi non è contato né segnalato.
 - Le varianti dei nomi e le coppie fisse sono in `inc/parser.php` (`zw_stats_default_aliases`, `zw_stats_default_teams`).
 - In produzione le pagine sono in cache (Varnish, WP Rocket): il box mostra la data di aggiornamento, ma le pagine vecchie si aggiornano solo quando la cache scade.
 
