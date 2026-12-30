@@ -1,6 +1,6 @@
 <?php
 /**
- * Campi dell'articolo (sottotitolo, "In breve") e dell'autore (ruolo, social).
+ * Campi dell'articolo (sottotitolo, "In breve", fonti) e dell'autore (ruolo, social).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,8 +26,36 @@ function zw_in_breve( $post = null ) {
 	return array_values( array_filter( array_map( 'trim', $lines ) ) );
 }
 
+/**
+ * Fonti dell'articolo: [ [ name, url ] ]. Nel campo `zw_fonti` una per riga,
+ * "Nome | https://indirizzo"; il link è facoltativo.
+ */
+function zw_sources( $post = null ) {
+	$post = get_post( $post );
+	return $post ? zw_parse_sources( get_post_meta( $post->ID, 'zw_fonti', true ) ) : array();
+}
+
+function zw_parse_sources( $text ) {
+	$out = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
+		$url = '';
+		if ( preg_match( '#https?://\S+#i', $line, $m ) ) {
+			$url  = esc_url_raw( $m[0] );
+			$line = str_replace( $m[0], '', $line );
+		}
+		$name = trim( sanitize_text_field( $line ), " |\t" );
+		if ( '' === $name && $url ) {
+			$name = preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		}
+		if ( '' !== $name ) {
+			$out[] = array( 'name' => $name, 'url' => $url );
+		}
+	}
+	return array_slice( $out, 0, 5 );
+}
+
 add_action( 'add_meta_boxes', function () {
-	add_meta_box( 'zw_post_box', 'Zona Wrestling: sottotitolo e "In breve"', 'zw_post_metabox', 'post', 'normal', 'high' );
+	add_meta_box( 'zw_post_box', 'Zona Wrestling: sottotitolo, "In breve" e fonti', 'zw_post_metabox', 'post', 'normal', 'high' );
 } );
 
 function zw_post_metabox( $post ) {
@@ -48,6 +76,11 @@ function zw_post_metabox( $post ) {
 		<textarea class="widefat" rows="4" id="zw_in_breve" name="zw_in_breve"><?php echo esc_textarea( get_post_meta( $post->ID, 'zw_in_breve', true ) ); ?></textarea>
 		<span class="description">Facoltativo. Un punto per riga (massimo cinque): il riquadro compare dopo il primo paragrafo. Lasciando vuoto, il riquadro non viene mostrato.</span>
 	</p>
+	<p>
+		<label for="zw_fonti"><strong>Fonti</strong></label><br />
+		<textarea class="widefat" rows="3" id="zw_fonti" name="zw_fonti" placeholder="Nome della fonte | https://…"><?php echo esc_textarea( get_post_meta( $post->ID, 'zw_fonti', true ) ); ?></textarea>
+		<span class="description">Facoltativo. Una fonte per riga (massimo cinque): nome, barra verticale e link alla pagina originale. Compaiono a fine articolo e nei dati letti da motori di ricerca e AI.</span>
+	</p>
 	<?php
 }
 
@@ -65,6 +98,18 @@ add_action( 'save_post_post', function ( $post_id ) {
 			update_post_meta( $post_id, 'zw_in_breve', implode( "\n", $lines ) );
 		} else {
 			delete_post_meta( $post_id, 'zw_in_breve' );
+		}
+	}
+
+	if ( isset( $_POST['zw_fonti'] ) ) {
+		$lines = array();
+		foreach ( zw_parse_sources( wp_unslash( $_POST['zw_fonti'] ) ) as $source ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$lines[] = $source['name'] . ( $source['url'] ? ' | ' . $source['url'] : '' );
+		}
+		if ( $lines ) {
+			update_post_meta( $post_id, 'zw_fonti', wp_slash( implode( "\n", $lines ) ) );
+		} else {
+			delete_post_meta( $post_id, 'zw_fonti' );
 		}
 	}
 

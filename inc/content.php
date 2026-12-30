@@ -23,11 +23,11 @@ add_filter( 'the_content', function ( $content ) {
 
 	$points = zw_in_breve();
 	if ( $points ) {
-		$box = '<div class="zw-in-breve not-prose bg-white rounded-[22px] nf-shadow-light p-5 sm:p-6 my-8"><div class="flex items-center gap-2.5 mb-4"><span class="w-2.5 h-6 rounded-full bg-zw-red inline-block nf-red-glow"></span><h2 class="font-sofia font-black text-xl text-zw-ink tracking-tight" style="margin:0">In breve</h2></div><ol class="space-y-3" style="list-style:none;padding:0;margin:0">';
+		$box = '<section aria-label="In breve" class="zw-in-breve not-prose bg-white rounded-[22px] nf-shadow-light p-5 sm:p-6 my-8"><div class="flex items-center gap-2.5 mb-4"><span class="w-2.5 h-6 rounded-full bg-zw-red inline-block nf-red-glow"></span><h2 class="font-sofia font-black text-xl text-zw-ink tracking-tight" style="margin:0">In breve</h2></div><ol class="space-y-3" style="list-style:none;padding:0;margin:0">';
 		foreach ( $points as $i => $point ) {
 			$box .= sprintf( '<li class="flex gap-3.5" style="margin:0 0 .7rem"><span class="font-sofia font-black text-lg text-zw-red leading-none pt-0.5">%02d</span><span class="text-sm sm:text-[15px] text-zw-ink font-medium leading-snug">%s</span></li>', $i + 1, esc_html( $point ) );
 		}
-		$box .= '</ol></div>';
+		$box .= '</ol></section>';
 		$pos  = stripos( $content, '</p>' );
 		$content = false !== $pos ? substr_replace( $content, '</p>' . $box, $pos, 4 ) : $box . $content;
 	}
@@ -93,6 +93,19 @@ function zw_defer_scripts( $html ) {
 	}, $html );
 }
 
+/**
+ * Data dell'ultima modifica da mostrare al lettore, oppure stringa vuota se
+ * l'articolo non è stato toccato dopo i primi dieci minuti dalla pubblicazione.
+ */
+function zw_modified_text( $post = null ) {
+	$published = (int) get_post_time( 'U', true, $post );
+	$modified  = (int) get_post_modified_time( 'U', true, $post );
+	if ( $modified - $published < 10 * MINUTE_IN_SECONDS ) {
+		return '';
+	}
+	return get_the_modified_date( 'd.m.Y', $post ) . ' • Ore ' . get_the_modified_date( 'H:i', $post );
+}
+
 /** Link di condivisione dell'articolo corrente. */
 function zw_share_links( $post = null ) {
 	$url   = rawurlencode( get_permalink( $post ) );
@@ -130,9 +143,9 @@ add_action( 'wp_head', function () {
 	}
 	$items = array();
 	$trail = zw_breadcrumb();
-	$trail[] = array( 'name' => wp_strip_all_tags( get_the_title() ), 'url' => get_permalink() );
+	$trail[] = array( 'name' => html_entity_decode( wp_strip_all_tags( get_the_title() ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink() );
 	foreach ( $trail as $i => $crumb ) {
-		$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $crumb['name'], 'item' => $crumb['url'] );
+		$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => html_entity_decode( $crumb['name'], ENT_QUOTES, 'UTF-8' ), 'item' => $crumb['url'] );
 	}
 	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }, 20 );

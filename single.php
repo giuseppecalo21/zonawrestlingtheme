@@ -62,6 +62,10 @@ zw_stage_open();
 								<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'd.m.Y' ) . ' • Ore ' . get_the_date( 'H:i' ) ); ?></time>
 								• <?php echo (int) zw_reading_time(); ?> min di lettura
 							</span>
+							<?php $zw_modified = zw_modified_text(); ?>
+							<?php if ( $zw_modified ) : ?>
+								<span class="block text-[11px] sm:text-xs text-white/55">Ultima modifica: <time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( $zw_modified ); ?></time></span>
+							<?php endif; ?>
 						</span>
 					</div>
 					<button type="button" data-zw-share class="lg:hidden h-9 pl-3 pr-3.5 rounded-full bg-white/[0.08] hover:bg-zw-red text-white text-xs font-sofia font-bold flex items-center gap-1.5 shrink-0 transition-all"><?php echo zw_icon( 'share' ); // phpcs:ignore ?><span>Condividi</span></button>
@@ -107,6 +111,13 @@ zw_stage_open();
 					wp_link_pages( array( 'before' => '<nav class="zw-pagination my-6"><div class="nav-links">', 'after' => '</div></nav>', 'link_before' => '<span class="page-numbers">', 'link_after' => '</span>' ) );
 					?>
 				</div>
+				<?php $zw_sources = zw_sources(); ?>
+				<?php if ( $zw_sources ) : ?>
+					<p class="zw-fonti text-sm text-zw-muted leading-relaxed mt-6 mb-6">
+						<strong class="text-zw-ink"><?php echo 1 === count( $zw_sources ) ? 'Fonte:' : 'Fonti:'; ?></strong>
+						<?php foreach ( $zw_sources as $zw_i => $zw_source ) : ?><?php echo $zw_i ? ', ' : ''; ?><?php if ( $zw_source['url'] ) : ?><a href="<?php echo esc_url( $zw_source['url'] ); ?>" target="_blank" rel="noopener" class="underline hover:text-zw-red transition-colors"><?php echo esc_html( $zw_source['name'] ); ?></a><?php else : ?><cite class="not-italic"><?php echo esc_html( $zw_source['name'] ); ?></cite><?php endif; ?><?php endforeach; ?>
+					</p>
+				<?php endif; ?>
 				<?php zw_ad_slot( 'after_content' ); ?>
 
 				<?php get_template_part( 'template-parts/single/event-block' ); ?>

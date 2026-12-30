@@ -80,6 +80,59 @@ function zw_schema_person( $user_id, $full = false ) {
 	return $person;
 }
 
+/** "In breve" e fonti scritti dalla redazione, come proprietà di NewsArticle. */
+function zw_schema_editorial( $post ) {
+	$out    = array();
+	$points = zw_in_breve( $post );
+	if ( $points ) {
+		$out['abstract'] = implode( ' ', $points );
+	}
+	foreach ( zw_sources( $post ) as $source ) {
+		$item = array( '@type' => 'CreativeWork', 'name' => $source['name'] );
+		if ( $source['url'] ) {
+			$item['url'] = $source['url'];
+		}
+		$out['citation'][] = $item;
+	}
+	return $out;
+}
+
+/**
+ * Se il NewsArticle lo stampa un plugin, il tema non ne aggiunge un secondo: completa
+ * quello, solo con ciò che manca (logo della testata, lingua, "In breve", fonti), e
+ * corregge le entità HTML nel titolo (&#8217; al posto dell'apostrofo).
+ */
+function zw_schema_complete_article( $data, $post ) {
+	if ( ! is_array( $data ) || ! isset( $data['@type'] ) || 'NewsArticle' !== $data['@type'] ) {
+		return null;
+	}
+	foreach ( array( 'headline', 'description' ) as $key ) {
+		if ( isset( $data[ $key ] ) && is_string( $data[ $key ] ) ) {
+			$data[ $key ] = html_entity_decode( $data[ $key ], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+	}
+	$data += array( 'inLanguage' => 'it-IT' ) + zw_schema_editorial( $post );
+	if ( isset( $data['publisher'] ) && is_array( $data['publisher'] ) && isset( $data['publisher']['@type'] ) && empty( $data['publisher']['logo'] ) ) {
+		$org = zw_schema_organization();
+		if ( isset( $org['logo'] ) ) {
+			$data['publisher']['logo'] = $org['logo'];
+		}
+	}
+	return $data;
+}
+
+add_filter( 'zw_head_html', function ( $head ) {
+	if ( ! is_singular( 'post' ) || zw_seo_plugin_active() ) {
+		return $head;
+	}
+	$out = preg_replace_callback( '#(<script\b[^>]*application/ld\+json[^>]*>)(.*?)(</script>)#is', function ( $m ) {
+		$data = zw_schema_complete_article( json_decode( trim( $m[2] ), true ), get_queried_object() );
+		$json = $data ? wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) : false;
+		return $json ? $m[1] . $json . $m[3] : $m[0];
+	}, $head );
+	return null === $out ? $head : $out;
+} );
+
 function zw_schema_article( $post ) {
 	$post     = get_post( $post );
 	$author   = (int) $post->post_author;
@@ -107,7 +160,7 @@ function zw_schema_article( $post ) {
 	if ( $labels['label'] ) {
 		$article['articleSection'] = $labels['label'];
 	}
-	return $article;
+	return $article + zw_schema_editorial( $post );
 }
 
 /** Il JSON-LD della pagina corrente: elenco di nodi (vuoto se non serve nulla). */
@@ -159,5 +212,5 @@ add_action( 'zw_head_missing', function ( $head ) {
 	if ( ! $graph ) {
 		return;
 	}
-	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => array_values( $graph ) ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => array_values( $graph ) ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>' . "\n";
 }, 20 );

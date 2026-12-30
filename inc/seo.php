@@ -135,6 +135,8 @@ add_action( 'wp_head', function () {
 	$head = '';
 	if ( isset( $GLOBALS['zw_head_ob_level'] ) && ob_get_level() === $GLOBALS['zw_head_ob_level'] + 1 ) {
 		$head = (string) ob_get_clean();
+		/** Permette di completare ciò che i plugin hanno stampato (vedi inc/schema.php). */
+		$head = (string) apply_filters( 'zw_head_html', $head );
 		echo $head; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	do_action( 'zw_head_missing', $head );
