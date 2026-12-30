@@ -27,7 +27,7 @@ Osservate sul sito pubblico; il codice non è ancora stato letto.
 - Il riquadro «Dettagli evento» sta **prima** del testo, quello delle notizie dopo. Il tema li toglie entrambi, ovunque siano.
 - Alcuni eventi hanno due federazioni (WWE e AAA, AEW e NJPW): il tema oggi mostra solo la prima.
 - I campi esposti dall'API sono solo data, arena, città e tag collegati: **nessun campo per i risultati**. Potrebbe essercene uno non esposto.
-- Eventi pubblici: 12 in programma e 97 passati. Tra i passati, 18 non hanno testo e 11 hanno già nel testo un titolo «Risultati di …», scritto dalla redazione.
+- Eventi pubblici: 12 in programma e 97 passati. Tra i passati, 18 non hanno testo e 11 hanno già nel testo un titolo «Risultati di …».
 
 ## Problemi del tema già visibili
 
