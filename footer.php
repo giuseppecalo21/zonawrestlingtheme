@@ -56,7 +56,7 @@ $zw_items  = function_exists( 'zw_menu_items' ) ? zw_menu_items() : array();
 					) );
 				}
 				?>
-				<div class="text-white/35">© 2001–<?php echo esc_html( wp_date( 'Y' ) ); ?> ZonaWrestling.net • Tutti i diritti riservati</div>
+				<div class="text-white/35">© 2004–<?php echo esc_html( wp_date( 'Y' ) ); ?> ZonaWrestling.net • Tutti i diritti riservati</div>
 			</div>
 		</div>
 	</footer>

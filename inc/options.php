@@ -34,7 +34,7 @@ function zw_option_defaults() {
 		// Google.
 		'google_news_url'  => 'https://news.google.com/publications/CAAqLQgKIidDQklTRndnTWFoTUtFWHB2Ym1GM2NtVnpkR3hwYm1jdWJtVjBLQUFQAQ?ceid=IT:it&oc=3',
 		'google_pref_url'  => 'https://www.google.com/preferences/source?q=zonawrestling.net',
-		'footer_tagline'   => 'Il punto di riferimento italiano sul wrestling professionistico dal 2001.',
+		'footer_tagline'   => 'Il punto di riferimento italiano sul wrestling professionistico dal 2004.',
 		'views_enabled'    => 1,
 		'youtube_api_key'  => '',
 	);
