@@ -103,7 +103,7 @@ function zw_modified_text( $post = null ) {
 	if ( $modified - $published < 10 * MINUTE_IN_SECONDS ) {
 		return '';
 	}
-	return get_the_modified_date( 'd.m.Y', $post ) . ' • Ore ' . get_the_modified_date( 'H:i', $post );
+	return get_the_modified_date( 'd.m.Y', $post ) . ', ' . get_the_modified_date( 'H:i', $post );
 }
 
 /** Link di condivisione dell'articolo corrente. */

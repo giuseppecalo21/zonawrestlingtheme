@@ -12,7 +12,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Stato (30 dicembre 2026)
 
-- Versione **1.2.0** più le modifiche per la citabilità AI, sullo staging (commit `9b9ef40`, branch `claude/ecstatic-ramanujan-cn2jyl`).
+- Versione **1.2.0** più le modifiche per la citabilità AI, sullo staging (commit in `deployed.ref`, branch `claude/ecstatic-ramanujan-cn2jyl`).
 - Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Contiene tutto il lavoro: i vecchi branch `claude/...` sono superati.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
