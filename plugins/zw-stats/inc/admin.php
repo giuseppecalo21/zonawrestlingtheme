@@ -64,6 +64,8 @@ function zw_stats_admin_page() {
 			echo '</td><td>';
 			if ( 'missing' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Non è andata in onda</button> <span class="description">oppure pubblica il report</span>' ); // phpcs:ignore
+			} elseif ( 'taped' === $a['type'] ) {
+				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">L’elenco è completo</button>' ); // phpcs:ignore
 			} elseif ( ! empty( $a['raw'] ) ) {
 				echo zw_stats_form( '<input type="hidden" name="line" value="' . esc_attr( $a['line'] ) . '"><textarea name="text" rows="2" style="width:100%" aria-label="Riga corretta">' . esc_textarea( $a['raw'] ) . '</textarea><button class="button button-primary" name="do" value="fix">Usa questa versione</button> <button class="button" name="do" value="ignore">Non contare</button>' ); // phpcs:ignore
 			} else {
@@ -80,7 +82,7 @@ function zw_stats_admin_page() {
 		echo '<h2>Scelte fatte a mano</h2><table class="widefat striped"><tbody>';
 		foreach ( $noair as $w ) {
 			list( $show, $week ) = explode( '|', $w );
-			echo '<tr><td>' . esc_html( $show . ', settimana ' . substr( $week, 6 ) . ' del ' . substr( $week, 0, 4 ) . ': non andata in onda' ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
+			echo '<tr><td>' . esc_html( 'taped' === $show ? get_the_title( (int) $week ) . ': elenco completo' : $show . ', settimana ' . substr( $week, 6 ) . ' del ' . substr( $week, 0, 4 ) . ': non andata in onda' ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
 		}
 		foreach ( $fixes as $id => $text ) {
 			$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT raw FROM ' . zw_stats_table( 'matches' ) . ' WHERE line_id = %s LIMIT 1', $id ) ); // phpcs:ignore

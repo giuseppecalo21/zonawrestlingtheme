@@ -34,11 +34,20 @@ function zw_stats_refresh_health() {
 	$last     = array();
 	$seen     = array();
 	$dup      = array();
+	$ppv      = array(); // Settimane con un pay-per-view AEW.
+	$taped    = array();
 
 	foreach ( $rows as $r ) {
 		$weeks[ $r->show_name . '|' . gmdate( 'o-\WW', strtotime( $r->show_date ) ) ] = 1;
 		$last[ $r->fed ] = max( isset( $last[ $r->fed ] ) ? $last[ $r->fed ] : '', $r->show_date );
 
+		if ( 'AEW' === $r->fed && 'ple' === $r->show_type ) {
+			$ppv[ gmdate( 'o-\WW', strtotime( $r->show_date ) ) ] = 1;
+		}
+		if ( ! isset( $taped[ $r->post_id ] ) ) {
+			$info                 = zw_stats_show( get_post_field( 'post_title', $r->post_id ) );
+			$taped[ $r->post_id ] = $info && $info['taped'] ? array( $r->fed, $r->show_name, $r->show_date ) : false;
+		}
 		$slot = $r->show_name . '|' . $r->show_date;
 		if ( ! isset( $seen[ $slot ] ) ) {
 			$seen[ $slot ] = $r->post_id;
@@ -89,11 +98,21 @@ function zw_stats_refresh_health() {
 		for ( ; gmdate( 'Y-m-d', $ts ) <= $limit; $ts += WEEK_IN_SECONDS ) {
 			$id  = $show . '|' . gmdate( 'o-\WW', $ts );
 			$day = gmdate( 'Y-m-d', $ts );
-			if ( isset( $weeks[ $id ] ) || in_array( $id, $noair, true ) ) {
+			// Nelle settimane dei pay-per-view AEW, al posto di Collision c'è il pre-show Tailgate Brawl (già nei risultati del pay-per-view).
+			$tailgate = 'Collision' === $show && isset( $ppv[ gmdate( 'o-\WW', $ts ) ] );
+			if ( isset( $weeks[ $id ] ) || $tailgate || in_array( $id, $noair, true ) ) {
 				continue;
 			}
 			$alerts[]          = array( 'type' => 'missing', 'post' => 0, 'fed' => $info[0], 'date' => $day, 'week' => $id, 'text' => "$show: manca il report della settimana del " . zw_stats_day( $day ) );
 			$until[ $info[0] ] = min( $until[ $info[0] ], gmdate( 'Y-m-d', $ts - DAY_IN_SECONDS ) );
+		}
+	}
+	// Risultati presi dalle registrazioni: l'elenco può non avere tutti i match poi trasmessi. Si aspetta una conferma.
+	foreach ( array_filter( $taped ) as $post_id => $info ) {
+		$id = 'taped|' . $post_id;
+		if ( ! in_array( $id, $noair, true ) ) {
+			$alerts[]          = array( 'type' => 'taped', 'post' => (int) $post_id, 'fed' => $info[0], 'date' => $info[2], 'week' => $id, 'text' => $info[1] . ': risultati scritti prima della messa in onda. Controlla che ci siano tutti i match.' );
+			$until[ $info[0] ] = min( $until[ $info[0] ], gmdate( 'Y-m-d', strtotime( $info[2] ) - DAY_IN_SECONDS ) );
 		}
 	}
 	foreach ( $until as $fed => $day ) {

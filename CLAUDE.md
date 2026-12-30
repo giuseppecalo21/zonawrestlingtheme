@@ -49,7 +49,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 - `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
-- Da confermare con Giuseppe: Collision nelle settimane del 17 ottobre, 14 novembre e 19 dicembre 2026 (nessun report: finché non si chiarisce, i dati AEW restano fermi e i box AEW non escono).
+- Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 
 ## Aperto
 
