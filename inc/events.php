@@ -370,7 +370,16 @@ function zw_event_results( $event_id ) {
 	$article = 0;
 	if ( preg_match_all( '#<a\b[^>]*href=["\']([^"\']+)["\']#i', $m[2], $links ) ) {
 		foreach ( $links[1] as $url ) {
-			$id = url_to_postid( html_entity_decode( $url ) );
+			$url  = html_entity_decode( $url );
+			$host = wp_parse_url( $url, PHP_URL_HOST );
+			if ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) {
+				continue;
+			}
+			$id = url_to_postid( $url );
+			if ( ! $id ) { // Collegamento con una vecchia struttura dell'indirizzo: basta lo slug.
+				$page = get_page_by_path( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ), OBJECT, 'post' );
+				$id   = $page ? $page->ID : 0;
+			}
 			if ( $id && 'post' === get_post_type( $id ) && 'publish' === get_post_status( $id ) && preg_match( '/\brisultati\b/iu', get_the_title( $id ) ) ) {
 				$article = $id;
 				break;
@@ -413,14 +422,14 @@ add_action( 'wp_head', function () {
 	$data = array(
 		'@context'            => 'https://schema.org',
 		'@type'               => 'SportsEvent',
-		'name'                => wp_strip_all_tags( $event['title'] ),
+		'name'                => html_entity_decode( wp_strip_all_tags( $event['title'] ), ENT_QUOTES, 'UTF-8' ),
 		'url'                 => $event['url'],
 		'startDate'           => $event['start'] ? $event['start'] : $event['date'],
 		'eventStatus'         => 'https://schema.org/EventScheduled',
 		'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
 		'sport'               => 'Professional wrestling',
 	);
-	$excerpt = wp_strip_all_tags( get_the_excerpt( $event['id'] ) );
+	$excerpt = html_entity_decode( wp_strip_all_tags( get_the_excerpt( $event['id'] ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	if ( $excerpt ) {
 		$data['description'] = wp_trim_words( $excerpt, 50, '…' );
 	}
@@ -454,5 +463,5 @@ add_action( 'wp_head', function () {
 			'datePublished' => get_the_date( 'c', $results['post'] ),
 		);
 	}
-	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>' . "\n";
 }, 21 );

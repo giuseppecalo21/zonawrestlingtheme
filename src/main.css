@@ -400,3 +400,6 @@ a.nf-shadow-light:hover, article.nf-shadow-light:hover { box-shadow: 0 22px 46px
 .zw-video-desc p { margin: 0 0 0.6em; }
 .zw-video-desc p:last-child { margin-bottom: 0; }
 .zw-video-desc a { color: #ff3b4e; text-decoration: underline; text-underline-offset: 2px; }
+
+/* L'attributo hidden deve vincere anche sulle classi flex/inline-flex (countdown concluso, "Carica altre notizie" finite). */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
