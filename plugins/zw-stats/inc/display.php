@@ -98,7 +98,7 @@ function zw_stats_card( $s ) {
 		. '<p>' . esc_html( $t['main'] ) . ( isset( $t['streak'] ) ? ' ' . esc_html( $t['streak'] ) : '' ) . '</p>';
 
 	$html .= '<div class="zw-stats-scroll"><table><thead><tr><th scope="col">' . esc_html( zw_stats_period() ) . '</th><th scope="col" class="n">Match</th><th scope="col" class="n">Vittorie</th><th scope="col" class="n">Sconfitte</th><th scope="col" class="n">Senza vincitore</th></tr></thead><tbody>';
-	foreach ( array( 'tv' => 'Puntate televisive', 'ple' => ucfirst( zw_stats_ple_name( $s ) ), 'total' => 'Totale', 'solo' => 'Di cui uno contro uno' ) as $k => $label ) {
+	foreach ( array( 'tv' => 'Match televisivi', 'ple' => ucfirst( zw_stats_ple_name( $s ) ), 'total' => 'Totale', 'solo' => 'Di cui uno contro uno' ) as $k => $label ) {
 		if ( $s[ $k ]['n'] ) {
 			$html .= '<tr><th scope="row">' . esc_html( $label ) . '</th>';
 			foreach ( array( 'n', 'w', 'l', 'd' ) as $c ) {

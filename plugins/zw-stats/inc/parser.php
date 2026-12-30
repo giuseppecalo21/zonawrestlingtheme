@@ -387,8 +387,10 @@ function zw_stats_show( $title ) {
 		$show['show'] = 'NXT';
 		return $show;
 	}
-	$show['type'] = 'ple';
-	$show['show'] = trim( preg_replace( '/^RISULTATI\s*:?\s*(?:(?:WWE|AEW)\s+)?/iu', '', $t ) );
+	// Speciali televisivi: contano come match TV, non come premium live event (scelta di Giuseppe).
+	$show['type']    = preg_match( '/worlds collide|john cena classic/iu', $t ) ? 'tv' : 'ple';
+	$show['special'] = true;
+	$show['show']    = trim( preg_replace( array( '/^RISULTATI\s*:?\s*(?:(?:WWE|AEW)\s+)?/iu', '/\s*(?:del\s+)?\d{1,2}[.\/]\d{1,2}[.\/]\d{4}/u' ), '', $t ) );
 	return $show;
 }
 

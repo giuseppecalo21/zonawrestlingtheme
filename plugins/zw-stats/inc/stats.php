@@ -334,7 +334,7 @@ function zw_stats_sentences( $s ) {
 	$out = array();
 	$out['main'] = sprintf( '%s %s ha disputato %d match', zw_stats_period(), $s['name'], $t['n'] );
 	if ( $s['tv']['n'] && $s['ple']['n'] ) {
-		$out['main'] .= ' tra puntate televisive e ' . zw_stats_ple_name( $s );
+		$out['main'] .= ' tra TV e ' . zw_stats_ple_name( $s );
 	} else {
 		$tv           = 1 === $t['n'] ? ' televisivo' : ' televisivi';
 		$out['main'] .= $s['tv']['n'] ? $tv : ( 1 === $t['n'] ? ' in ' : ', tutti in ' ) . zw_stats_ple_name( $s ) . ( 1 < $t['n'] && in_array( $t['n'], array( $t['w'], $t['l'] ), true ) ? ',' : '' );
@@ -372,7 +372,7 @@ function zw_stats_match_text( $m, $where = true, $short = false ) {
 		$text .= $m['against'] ? ' contro ' . $and( $m['against'] ) : '';
 	}
 	if ( $where ) {
-		$text .= ' a ' . $m['show'] . ( $m['date'] ? ' (' . zw_stats_day( $m['date'] ) . ')' : '' );
+		$text .= ( preg_match( '/classic\b/iu', $m['show'] ) ? ' al ' : ' a ' ) . $m['show'] . ( $m['date'] ? ' (' . zw_stats_day( $m['date'] ) . ')' : '' );
 	}
 	return $text;
 }

@@ -49,7 +49,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 - `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
-- Da decidere con Giuseppe: se contare Worlds Collide: Doomsday (15.12.2026, in calendario ma senza articolo in Risultati: sullo staging tiene i dati WWE fermi al 14 dicembre) e il John Cena Classic (14.12.2026, né in calendario né in Risultati).
+- Deciso: Worlds Collide e John Cena Classic contano come match televisivi. In produzione mancano i loro articoli in Risultati (sullo staging li crea `dev/add-specials.py`) e il John Cena Classic non è in calendario.
 - Prima della produzione: svuotare la cache del tag e degli articoli recenti quando cambiano i numeri di un wrestler; provare le email di avviso.
 - Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 

@@ -30,7 +30,7 @@ function zw_stats_calendar() {
 		$title = zw_stats_clean( $r->post_title );
 		// Stesse esclusioni dei risultati: live event, Evolve e simili non si contano; gli speciali degli show settimanali hanno già il loro controllo.
 		$show = zw_stats_show( 'RISULTATI: ' . ( preg_match( '/\b' . $fed . '\b/u', $title ) ? '' : $fed . ' ' ) . $title );
-		if ( $show && 'ple' === $show['type'] ) {
+		if ( $show && ! empty( $show['special'] ) ) {
 			$out[] = array( 'id' => (int) $r->ID, 'fed' => $fed, 'title' => $title, 'date' => $r->day );
 		}
 	}
