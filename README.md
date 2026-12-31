@@ -36,6 +36,7 @@ Tema WordPress di [ZonaWrestling.net](https://zonawrestling.net/). Tema classico
 - **Anteprima privata sul dominio vero**: il cookie usato per vedere il nuovo tema va escluso dalla cache di WP Rocket (*Never cache cookies*) **e** da Varnish dell'hosting (chiedere a managedserver.it), prima di condividere il link.
 - **Cartella del tema**: `wp-content/themes/zonawrestling` (lo zip di `dev/build-zip.sh` ha già questo nome ed esclude i file di sviluppo). Cambiare nome alla cartella in futuro farebbe perdere menu, widget e impostazioni del Personalizza.
 - **Tagli delle immagini**: il tema registra `zw-card` (560 px) e `zw-wide` (1200 px), senza ritaglio. Valgono per i nuovi caricamenti; rigenerare le miniature dell'archivio non è necessario (le immagini vecchie usano i tagli già presenti, compresi quelli di Newspaper).
+- **Pagine istituzionali**: Giuseppe pubblica Redazione (`/staff/`), Chi siamo e Criteri editoriali; testi e punti da correggere in `CLAUDE.md`, sezione «Aperto».
 
 ## Sviluppo
 

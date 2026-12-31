@@ -54,6 +54,11 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Aperto
 
+- **Da ricordare a Giuseppe quando si va online** (le pubblica lui, l'ha chiesto il 31/12/2026): le tre pagine istituzionali, testi in https://claude.ai/artifact/LKuKg1Mkmob5PYjK865BSF.
+  - Redazione → `/staff/`, sopra le schede degli autori; Chi siamo → `/chi-siamo/`, al posto del testo attuale (che dice 2007: è 2004); Criteri editoriali → pagina nuova `/criteri-editoriali/`.
+  - Prima di pubblicare, due frasi da correggere: «ogni articolo viene ideato, scritto e pubblicato da una persona» (alcune notizie escono in automatico: «di norma gli articoli vengono…») e «giornalisti professionisti» al plurale (da rivedere con lui).
+  - Da completare: quando si usa la firma «Redazione di Zona Wrestling»; la data in fondo ai Criteri.
+  - Dopo la pubblicazione, nel tema: link ai Criteri nel footer; `publishingPrinciples` e `correctionsPolicy` in `inc/schema.php`.
 - Da verificare in produzione: banner Clickio con il reset CSS di Tailwind; che il preload LCP di WP Rocket usi la stessa variante del `srcset`; esclusione del cookie di anteprima da WP Rocket **e** da Varnish.
 - Da decidere con Giuseppe: `noindex` sui tag con pochi articoli; copertina leggera anche per gli embed di X/Instagram; creazione di `main` e pulizia dei branch vecchi.
 - Segnalato, ma è del plugin Gemini: nello `NewsArticle` il titolo contiene `&#8217;` e il publisher non ha il logo.
