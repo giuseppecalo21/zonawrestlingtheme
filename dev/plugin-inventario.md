@@ -16,7 +16,7 @@ Il repository è **pubblico**: gli zip dei plugin non vanno caricati qui prima d
 | X Post Carousel Gallery 1.2.0 | caroselli `xcg-…` negli articoli | **provato, tema adattato** |
 | YouTube Auto Publisher Pro 2.3.0 | articoli video | **provato, tema adattato** (spento sullo staging) |
 | ZW AI Duplicate Check 1.1.0 | `POST zw-ai-duplicate-check/v1/check` | attivo senza chiave; analisi da provare in produzione |
-| Timeline Redattori 1.2.0 | niente: lavora in bacheca | attivazione e riquadro provati (spento sullo staging) |
+| Timeline Redattori 1.2.1 | niente: lavora in bacheca | attivazione e riquadro provati (spento sullo staging) |
 | WP Wrestling Live 2.5.0 | dirette | identico a quello già sullo staging (cambiano solo i fine riga) |
 | Articoli simili | `POST similar/v1/check` (titolo, testo, tag, giorni, soglia) | origine da chiarire: può essere di Giuseppe o di terzi |
 | Riquadro Google (`zw-google-banner`) | «Banner Google - Zona Wrestling v2» in articoli ed eventi | da chiarire dove è inserito |
@@ -45,7 +45,7 @@ Nessuna chiave negli zip. Nessuno stampa meta tag o dati strutturati, né usa fu
 - **X Post Carousel Gallery**: legge i post da fxtwitter, vxtwitter e X. Se le foto non arrivano stampava ai lettori un avviso tecnico: il tema mostra al suo posto il link al post (`inc/plugins.php`); chi scrive vede ancora l'avviso.
 - **YouTube Auto Publisher Pro**: **pubblica da solo** ogni 30 minuti se c'è un flusso attivo. Assegna il formato «video» solo se il tema dichiara i formati: ora lo fa (`inc/setup.php`). Senza chiave API pubblica anche senza controllare se la diretta è cominciata (resta il controllo oEmbed). Non riattivarlo sullo staging con dei flussi.
 - **ZW AI Duplicate Check**: manda titolo e prime righe a Gemini. Senza chiave risponde 503 e non esce nulla. Il limite nel codice è di 100 chiamate al giorno (il README del plugin dice ancora 30 in un punto).
-- **Timeline Redattori**: **manda email** ogni volta che trova un turno saltato; sullo staging le notifiche sono disattivate. Dal codice (non riprodotto): gli avvisi per i turni della tarda serata controllati dopo mezzanotte non vengono ricordati come inviati, quindi l'email può ripetersi ogni 15 minuti fino al ritardo massimo; inoltre dopo mezzanotte usa la colonna del giorno nuovo, quindi sbaglia redattore tra venerdì e sabato e tra domenica e lunedì.
+- **Timeline Redattori**: **manda email** ogni volta che trova un turno saltato; sullo staging le notifiche sono disattivate. La 1.2.0 aveva due errori, riprodotti con un orologio simulato: dopo mezzanotte ripeteva l'avviso per lo stesso turno (6 email per le 23:30) e usava la colonna del giorno nuovo, segnalando la persona sbagliata tra venerdì e sabato e tra domenica e lunedì. Corretti nella **1.2.1** (consegnata a Giuseppe il 31/12/2026, da installare in produzione).
 
 ## Pagine fatte con tagDiv Composer
 
