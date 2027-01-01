@@ -1,4 +1,4 @@
-# ZW Statistiche 1.0.0
+# ZW Statistiche 1.0.1
 
 Plugin separato dal tema. Legge i report della categoria **Risultati**, conta i match di WWE e AEW e mostra:
 
@@ -9,6 +9,7 @@ Nessuna AI: regole fisse per leggere le righe, modelli fissi per le frasi.
 
 ## Cosa conta
 
+- Si parte dal **1° ottobre 2026** (già impostato; si cambia nelle impostazioni).
 - Gli speciali Worlds Collide, John Cena Classic e Saturday Night's Main Event valgono come match televisivi (scelta di Giuseppe): servono un articolo "RISULTATI: …" e, per il controllo, l'evento in calendario.
 - Raw, SmackDown, NXT, Dynamite, Collision e i premium live event / pay-per-view (pre-show compresi). Fuori: live event, Main Event, Evolve, ROH, altre federazioni.
 - Battle royal e Royal Rumble non entrano nel conto: i report dicono chi ha vinto, non tutti i partecipanti.

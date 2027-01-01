@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 function zw_stats_options() {
 	return wp_parse_args( get_option( 'zw_stats_options', array() ), array(
-		'start'    => '',        // Primo giorno contato; vuoto = 1° gennaio dell'anno in corso.
+		'start'    => '2026-10-01', // Primo giorno contato (scelta di Giuseppe); vuoto = 1° gennaio dell'anno in corso.
 		'mode'     => 'preview', // off | preview (solo chi gestisce il sito) | on.
 		'category' => 'risultati',
 		'min'      => 3,         // Sotto questo numero di match il box non esce.

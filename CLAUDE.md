@@ -12,7 +12,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Stato (1° gennaio 2027)
 
-- Tema **1.4.0** e ZW Statistiche **1.0.0** sullo staging. Il branch principale contiene tutto: tema, eventi, dati strutturati, statistiche, WWE Shop.
+- Tema **1.4.0** e ZW Statistiche **1.0.1** sullo staging. Il branch principale contiene tutto: tema, eventi, dati strutturati, statistiche, WWE Shop.
 - Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Gli altri branch `claude/...` e `ccr-...` sono già compresi.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
@@ -98,16 +98,16 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 
 `dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale su WordPress 7.2 con un finto Newspaper.
 
-## Plugin ZW Statistiche (1.0.0, requisito del lancio)
+## Plugin ZW Statistiche (1.0.1, requisito del lancio)
 
-- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione la data va decisa da Giuseppe: partendo dal 1° gennaio 2027, al lancio non uscirebbe nessuna scheda (servono almeno 3 match).
+- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; stessa data in produzione (deciso da Giuseppe il 1/1/2027, già predefinita nel plugin). Appena installato è in anteprima, visibile solo a chi gestisce il sito: va acceso nelle impostazioni.
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
 - Deciso: Worlds Collide, John Cena Classic e Saturday Night's Main Event contano come match televisivi. In produzione mancano i loro articoli in Risultati (sullo staging li crea `dev/add-specials.py`) e il John Cena Classic non è in calendario.
 - I risultati li scrive l'attività programmata "Risultati automatici" (quattro giri al giorno, fonte Fightful); PLE e speciali del main roster WWE li scrive Giuseppe. Il 30.12.2026 il prompt dell'attività è stato aggiornato con le regole sull'elenco dei match; le stesse, per gli articoli scritti a parte, sono in `plugins/zw-stats/PROMPT-RISULTATI.md`.
 - Prova a vuoto del prompt (30.12.2026, tre show): 24 match su 24 corretti; Fightful non riportava il main event dell'11.11, quindi ora per gli show settimanali WWE/AEW e i PPV di NXT e AEW è obbligatoria una seconda fonte. Attenzione: `fire_trigger` con un testo aggiunto esegue PRIMA un giro normale (che può pubblicare) e POI legge il testo.
 - Avvisi via email attivi sullo staging (indirizzo nelle impostazioni del plugin, mai nel codice); prova immediata con `POST zw-stats/v1/mail`. In produzione l'indirizzo va reimpostato.
 - Deciso: il plugin non svuota la cache; i numeri si aggiornano quando scade la copia della pagina (il box riporta la data dei dati).
-- **Da sistemare in produzione prima del lancio** (articoli di Giuseppe, non toccarli senza chiedere): confermare Collision 06/10 (da registrazioni) e Dynamite 04/11 (solo i due Blood & Guts); decidere l'esito di MFT–Bakusai a SmackDown 13/11, su cui le fonti non concordano; scrivere i componenti di Fatal Influence a Survivor Series 28/11 (Jacy Jayne, Fallon Henley, Lainey Reid secondo WWE.com) e di Dangerous New Level a Dynamite 16/12 (Swerve Strickland, Kofi, Austin Creed); controllare il report di Dynamite della settimana del 30/12. Sullo staging sono risolti tutti tranne MFT–Bakusai e l'ultimo Dynamite.
+- **Da sistemare in produzione prima del lancio** (articoli di Giuseppe, non toccarli senza chiedere): confermare Collision 06/10 (da registrazioni) e Dynamite 04/11 (solo i due Blood & Guts); scrivere «no contest» in MFT–Bakusai a SmackDown 13/11 (esito preso da Cagematch, come indicato da Giuseppe; altre testate riportano squalifica); scrivere i componenti di Fatal Influence a Survivor Series 28/11 (Jacy Jayne, Fallon Henley, Lainey Reid secondo WWE.com) e di Dangerous New Level a Dynamite 16/12 (Swerve Strickland, Kofi, Austin Creed); controllare il report di Dynamite della settimana del 30/12. Sullo staging sono risolti tutti tranne l'ultimo Dynamite.
 - Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 
 ## Aperto
