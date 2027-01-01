@@ -263,7 +263,7 @@
 			} );
 			dots.forEach( function ( dot, i ) {
 				var on = i === current;
-				dot.className = 'h-1.5 rounded-full transition-all ' + ( on ? 'w-9 bg-zw-red' : 'w-4 bg-white/30 hover:bg-white/60' );
+				dot.firstElementChild.className = 'block h-1.5 rounded-full transition-all ' + ( on ? 'w-9 bg-zw-red' : 'w-4 bg-white/30 group-hover:bg-white/60' );
 				dot.setAttribute( 'aria-current', on ? 'true' : 'false' );
 			} );
 		}

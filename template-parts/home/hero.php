@@ -80,9 +80,9 @@ zw_fragment( 'home_hero', 10 * MINUTE_IN_SECONDS, function () {
 
 				<?php if ( count( $slides ) > 1 ) : ?>
 					<div class="absolute bottom-4 left-5 right-5 sm:left-8 sm:right-8 flex items-center justify-between z-20 pointer-events-none">
-						<div class="flex items-center gap-2 pointer-events-auto bg-black/40 backdrop-blur-md px-3 py-2 rounded-full">
+						<div class="flex items-center pointer-events-auto bg-black/40 backdrop-blur-md px-2 rounded-full">
 							<?php foreach ( $slides as $i => $post ) : ?>
-								<button type="button" data-hero-dot="<?php echo (int) $i; ?>" class="h-1.5 rounded-full transition-all <?php echo 0 === $i ? 'w-9 bg-zw-red' : 'w-4 bg-white/30 hover:bg-white/60'; ?>" aria-label="<?php echo esc_attr( 'Vai alla notizia ' . ( $i + 1 ) ); ?>"></button>
+								<button type="button" data-hero-dot="<?php echo (int) $i; ?>" class="group h-6 px-1 flex items-center" aria-label="<?php echo esc_attr( 'Vai alla notizia ' . ( $i + 1 ) ); ?>"><span class="block h-1.5 rounded-full transition-all <?php echo 0 === $i ? 'w-9 bg-zw-red' : 'w-4 bg-white/30 group-hover:bg-white/60'; ?>"></span></button>
 							<?php endforeach; ?>
 						</div>
 						<div class="flex items-center gap-2 pointer-events-auto">

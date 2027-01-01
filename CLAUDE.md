@@ -96,7 +96,7 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 
 ## Ritorno a Newspaper
 
-`dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale con un finto Newspaper.
+`dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale su WordPress 7.2 con un finto Newspaper.
 
 ## Plugin ZW Statistiche (1.0.0, requisito del lancio)
 
@@ -117,6 +117,7 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
   - Prima di pubblicare, due frasi da correggere: «ogni articolo viene ideato, scritto e pubblicato da una persona» (alcune notizie escono in automatico: «di norma gli articoli vengono…») e «giornalisti professionisti» al plurale (da rivedere con lui).
   - Da completare: quando si usa la firma «Redazione di Zona Wrestling»; la data in fondo ai Criteri.
   - Dopo la pubblicazione, nel tema: link ai Criteri nel footer; `publishingPrinciples` e `correctionsPolicy` in `inc/schema.php`.
+- **WordPress si aggiorna prima del cambio di tema** (Giuseppe, 1/1/2027): dalla 7.0.9 alla 7.2, la stessa dello staging. Qualche giorno prima, aggiornando anche Newspaper (in produzione 12.7.1) e i plugin di tagDiv: se si torna indietro, Newspaper deve funzionare sulla 7.2. La sua compatibilità con la 7.2 non è verificata.
 - **Al lancio, da non dimenticare**: favicon (Personalizza → Identità del sito → Icona del sito, quadrata, almeno 512 px: oggi la stampa Newspaper e con il tema nuovo sparirebbe); backup con il database chiesto all'hosting; `fast.php` raggiungibile; indice della ricerca completo; pagine vecchie da rivedere (Privacy del 2020, Pubblicità che cita Publy, The Feed, AMP); tag doppi con refusi («Seth Rolins», «Roman Reings»).
 - **Non ci riguardano** (Giuseppe, 1/1/2027): banner e consenso li seguono i concessionari; gli indirizzi senza base li gestisce un suo plugin.
 - **Al lancio, per i dati strutturati**: pagina «Chi siamo» con il 2004; un tag, un'analisi, un video, un evento e un autore nel Test dei risultati avanzati di Google; chiave YouTube in Personalizza (senza, alcuni video possono restare senza dati); Search Console nelle settimane dopo.

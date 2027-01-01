@@ -39,6 +39,10 @@ Il file rimette il tema usato prima del cambio, riattiva i plugin di tagDiv che 
 
 Gli articoli scritti nel frattempo restano, voti delle analisi compresi: sono negli stessi campi di Newspaper. Fonti e «In breve» restano salvati, ma Newspaper non li mostra.
 
+## Se aggiorni WordPress prima del cambio di tema
+
+Fallo qualche giorno prima, non insieme. Tornare al vecchio tema **non riporta indietro WordPress**: Newspaper deve quindi funzionare bene sulla versione nuova. Prima aggiorna Newspaper e i plugin di tagDiv, poi WordPress, e controlla home, un articolo e un'analisi con voto.
+
 ## Prova fatta
 
-1° gennaio 2027, su una copia locale di WordPress 6.7 con un **finto** Newspaper (tema, menu, widget e un finto plugin tagDiv) e il tema nuovo rotto apposta: dal sito in errore 500 al tema vecchio con un solo caricamento. Non è stata provata con il vero Newspaper né sul server di produzione.
+1° gennaio 2027, su una copia locale di WordPress 7.2 con un **finto** Newspaper (tema, menu, widget e un finto plugin tagDiv) e il tema nuovo rotto apposta: sito e bacheca in errore 500, poi di nuovo il tema vecchio, con menu, widget e plugin, dopo un solo caricamento. Non è stata provata con il vero Newspaper né sul server di produzione.
