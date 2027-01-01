@@ -4,6 +4,8 @@ Tema WordPress di [ZonaWrestling.net](https://zonawrestling.net/). Tema classico
 
 ## Installazione
 
+Per il passaggio sul sito vero si segue la checklist indicata in `CLAUDE.md`, «Passaggio in produzione».
+
 1. Comprimi questa cartella in uno zip (senza `node_modules`) e caricala da **Aspetto → Temi → Aggiungi → Carica tema**, oppure copiala in `wp-content/themes/zonawrestling`.
 2. Prova prima su una copia del sito (staging). Quando attivi il tema, Newspaper si disattiva: i contenuti non vengono toccati.
 3. **Aspetto → Personalizza → Zona Wrestling**: controlla gli slug delle categorie usate dalle sezioni e i link social/Google (i valori predefiniti sono quelli attuali del sito).

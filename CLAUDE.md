@@ -110,6 +110,12 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 - **Da sistemare in produzione prima del lancio** (articoli di Giuseppe, non toccarli senza chiedere): confermare Collision 06/10 (da registrazioni) e Dynamite 04/11 (solo i due Blood & Guts); scrivere «no contest» in MFT–Bakusai a SmackDown 13/11 (esito preso da Cagematch, come indicato da Giuseppe; altre testate riportano squalifica); scrivere i componenti di Fatal Influence a Survivor Series 28/11 (Jacy Jayne, Fallon Henley, Lainey Reid secondo WWE.com) e di Dangerous New Level a Dynamite 16/12 (Swerve Strickland, Kofi, Austin Creed); controllare il report di Dynamite della settimana del 30/12. Sullo staging sono risolti tutti tranne l'ultimo Dynamite.
 - Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 
+## Passaggio in produzione: la lista è una sola
+
+**Checklist e guida passo passo**: https://claude.ai/artifact/8pR3Tr8KVrEKpjYJb5r8Hi (documento privato di Giuseppe, creato il 1/1/2027: le caselle le spunta lui). Cose da fare prima, giorno del passaggio, controlli, ritorno a Newspaper, settimane dopo.
+- Prima di parlare del lancio, leggi il documento: lo stato vero è lì, non qui.
+- Una cosa nuova da fare prima o durante il passaggio va aggiunta lì. Qui restano le note tecniche e i motivi.
+
 ## Aperto
 
 - **Da ricordare a Giuseppe quando si va online** (le pubblica lui, l'ha chiesto il 31/12/2026): le tre pagine istituzionali, testi in https://claude.ai/artifact/LKuKg1Mkmob5PYjK865BSF.
