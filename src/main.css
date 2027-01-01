@@ -267,8 +267,8 @@ a.nf-shadow-light:hover, article.nf-shadow-light:hover { box-shadow: 0 22px 46px
 @keyframes zwFindBusy { from { transform: scaleX(0.25); } to { transform: scaleX(1); } }
 .zw-find-bar input::-webkit-search-cancel-button { filter: invert(1) grayscale(1); opacity: 0.6; cursor: pointer; }
 .zw-find-list { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
-.zw-find-list [role="option"] { scroll-margin: 12px; }
-.zw-find-list [role="option"].is-on { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 2px #ff3b4e; }
+.zw-find-list [data-opt] { scroll-margin: 12px; }
+.zw-find-list [data-opt].is-on { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 2px #ff3b4e; }
 .zw-find-list a:focus-visible, .zw-find-list button:focus-visible { outline: 2px solid #ff3b4e; outline-offset: 2px; }
 .zw-find-list mark, .zw-results mark { background: none; color: #ff7a87; }
 .zw-find-in { animation: zwFindIn 0.28s var(--ease-netflix) both; }

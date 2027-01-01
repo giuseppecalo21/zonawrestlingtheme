@@ -63,6 +63,7 @@ zw_stage_open( 'pb-8 sm:pb-10' );
 			</div>
 		</section>
 	<?php endif; ?>
+	<h2 class="screen-reader-text">Articoli</h2>
 </div><!-- fascia scura -->
 <?php
 get_template_part( 'template-parts/loop' );

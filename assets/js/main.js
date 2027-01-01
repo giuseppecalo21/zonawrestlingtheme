@@ -613,7 +613,7 @@
 		}
 		function number( n ) { return String( n ).replace( /\B(?=(\d{3})+(?!\d))/g, '.' ); }
 		function head( text, extra ) { return '<div class="flex items-center justify-between px-2 pb-2 pt-1 font-sofia font-extrabold text-[13px] text-white/60"><span>' + text + '</span>' + ( extra || '' ) + '</div>'; }
-		var option = 'role="option" aria-selected="false" ';
+		var option = 'data-opt ';
 
 		function articles( items, words ) {
 			return '<div class="space-y-1">' + items.map( function ( p ) {
@@ -644,9 +644,14 @@
 			input.removeAttribute( 'aria-activedescendant' );
 			list.innerHTML = '<div class="' + ( reducedMotion ? '' : 'zw-find-in' ) + '">' + html + '</div>';
 			list.scrollTop = 0;
-			var has = $( '[role="option"]', list );
+			// Con il campo vuoto ci sono anche pulsanti: l'elenco a scelta singola vale solo per i risultati.
+			var items = $$( '[data-opt]', list );
+			var has = items.length && current;
 			if ( has ) { list.setAttribute( 'role', 'listbox' ); list.setAttribute( 'aria-label', 'Risultati' ); } else { list.removeAttribute( 'role' ); list.removeAttribute( 'aria-label' ); }
-			$$( '[role="option"]', list ).forEach( function ( el, i ) { el.id = 'zwOpt' + i; } );
+			items.forEach( function ( el, i ) {
+				el.id = 'zwOpt' + i;
+				if ( has ) { el.setAttribute( 'role', 'option' ); el.setAttribute( 'aria-selected', 'false' ); }
+			} );
 			input.setAttribute( 'aria-expanded', has ? 'true' : 'false' );
 			if ( status ) { status.textContent = message || ''; }
 		}
@@ -721,13 +726,13 @@
 			run();
 		} );
 		input.addEventListener( 'keydown', function ( event ) {
-			var items = $$( '[role="option"]', list );
+			var items = $$( '[data-opt]', list );
 			if ( ( event.key === 'ArrowDown' || event.key === 'ArrowUp' ) && items.length ) {
 				event.preventDefault();
-				if ( items[ active ] ) { items[ active ].classList.remove( 'is-on' ); items[ active ].setAttribute( 'aria-selected', 'false' ); }
+				if ( items[ active ] ) { items[ active ].classList.remove( 'is-on' ); if ( current ) { items[ active ].setAttribute( 'aria-selected', 'false' ); } }
 				active = event.key === 'ArrowDown' ? ( active + 1 ) % items.length : ( active < 1 ? items.length : active ) - 1;
 				items[ active ].classList.add( 'is-on' );
-				items[ active ].setAttribute( 'aria-selected', 'true' );
+				if ( current ) { items[ active ].setAttribute( 'aria-selected', 'true' ); }
 				items[ active ].scrollIntoView( { block: 'nearest' } );
 				input.setAttribute( 'aria-activedescendant', items[ active ].id );
 			} else if ( event.key === 'Enter' && items[ active ] ) {

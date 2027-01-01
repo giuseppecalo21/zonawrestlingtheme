@@ -69,11 +69,11 @@ function zw_stats_css() {
 .zw-stats-tiles b{display:block;font-family:"Sofia Sans",sans-serif;font-weight:900;font-size:32px;line-height:1;letter-spacing:-.03em;color:#0f1117;font-variant-numeric:tabular-nums;margin-bottom:4px}
 .zw-stats-bar{display:flex;gap:3px;height:8px;margin:10px 0 0;border-radius:99px;overflow:hidden}
 .zw-stats-bar i{display:block;min-width:4px}
-.zw-stats-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0!important;font-size:13px!important;font-weight:700}
-.zw-stats-form span{margin-right:4px}
+.zw-stats .zw-stats-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0!important;font-size:13px!important;font-weight:700}
+.zw-stats .zw-stats-form span{margin-right:4px}
 .zw-stats .r{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:8px;color:#fff;font:800 13px/1 "Sofia Sans",sans-serif;font-style:normal}
 .zw-stats .rw,.zw-stats-bar .rw{background:#14713c}.zw-stats .rl,.zw-stats-bar .rl{background:#c01425}.zw-stats .rd,.zw-stats-bar .rd{background:#5d6272}
-.zw-stats-h{font-family:"Sofia Sans",sans-serif;font-weight:900!important;font-size:17px!important;margin:22px 0 2px!important}
+.zw-stats .zw-stats-h{font-family:"Sofia Sans",sans-serif;font-weight:900!important;font-size:17px!important;margin:22px 0 2px!important}
 .zw-stats-list{list-style:none;margin:0;padding:0}
 .zw-stats-list li{display:flex;gap:12px;margin:0;padding:11px 0;border-bottom:1px solid #e6e8ee;font-size:15px;line-height:1.4}
 .zw-stats-list li:last-child{border-bottom:0}
