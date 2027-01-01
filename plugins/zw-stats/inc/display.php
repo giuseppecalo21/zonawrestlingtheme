@@ -83,7 +83,7 @@ function zw_stats_css() {
 }
 
 function zw_stats_foot( $s, $link = '' ) {
-	return '<p class="zw-stats-foot">Dati Zona Wrestling, dai nostri report di ' . esc_html( zw_stats_sources( $s ) ) . '. Aggiornati al <time datetime="' . esc_attr( $s['until'] ) . '">' . esc_html( zw_stats_day( $s['until'] ) ) . '</time>. Esclusi live event e battle royal.' . $link . '</p>';
+	return '<p class="zw-stats-foot">Conteggio di Zona Wrestling basato sui nostri articoli dei risultati di ' . esc_html( zw_stats_sources( $s ) ) . '. Aggiornati al <time datetime="' . esc_attr( $s['until'] ) . '">' . esc_html( zw_stats_day( $s['until'] ) ) . '</time>. Esclusi live event e battle royal. Non sostituiscono le statistiche ufficiali delle federazioni.' . $link . '</p>';
 }
 
 function zw_stats_sources( $s ) {

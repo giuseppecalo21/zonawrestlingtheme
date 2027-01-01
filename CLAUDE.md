@@ -12,7 +12,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Stato (1° gennaio 2027)
 
-- Tema **1.4.0** e ZW Statistiche **1.0.1** sullo staging. Il branch principale contiene tutto: tema, eventi, dati strutturati, statistiche, WWE Shop.
+- Tema **1.4.0** e ZW Statistiche **1.0.2** sullo staging. Il branch principale contiene tutto: tema, eventi, dati strutturati, statistiche, WWE Shop.
 - Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Gli altri branch `claude/...` e `ccr-...` sono già compresi.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
@@ -98,7 +98,7 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 
 `dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale su WordPress 7.2 con un finto Newspaper.
 
-## Plugin ZW Statistiche (1.0.1, requisito del lancio)
+## Plugin ZW Statistiche (1.0.2, requisito del lancio)
 
 - `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; stessa data in produzione (deciso da Giuseppe il 1/1/2027, già predefinita nel plugin). Appena installato è in anteprima, visibile solo a chi gestisce il sito: va acceso nelle impostazioni.
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
