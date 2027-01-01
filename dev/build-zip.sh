@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crea dist/zonawrestling.zip (tema) dist/zw-deploy.zip (plugin per il sito di prova) e dist/zw-stats.zip (plugin Statistiche).
+# Crea gli zip in dist/: zonawrestling (tema), zw-stats e zw-wwe-shop (plugin), zw-deploy (solo sito di prova).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist && rm -rf dist/stage dist/zonawrestling.zip && mkdir -p dist/stage/zonawrestling
@@ -8,5 +8,6 @@ git ls-files --cached --others --exclude-standard | grep -vE '^(dev/|plugins/|sr
 (cd dist/stage && zip -qr ../zonawrestling.zip zonawrestling)
 (cd dev && zip -qr ../dist/zw-deploy.zip zw-deploy)
 rm -f dist/zw-stats.zip && (cd plugins && zip -qr ../dist/zw-stats.zip zw-stats -x "zw-stats/tests/*")
+(cd plugins && rm -f ../dist/zw-wwe-shop.zip && zip -qr ../dist/zw-wwe-shop.zip zw-wwe-shop)
 rm -rf dist/stage
 ls -la dist

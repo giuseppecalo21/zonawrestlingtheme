@@ -11,6 +11,7 @@ Strumenti per provare il tema su **https://test.giuseppe.rocks/zonawrestling/** 
   - `GET|POST /wp-json/zw-deploy/v1/meta` — legge e scrive campi personalizzati di un post;
   - nelle sue richieste il tema non viene caricato: anche con un tema rotto si può sempre ricaricarne uno buono.
 - Sul sito è attivo il vero **ZW Events Calendar** 2.1 (copia della produzione, non è nel repository). Nelle API mostra solo gli eventi in programma: per averli tutti si aggiunge `?zw_events=all`.
+- Sul sito è attivo **ZW WWE Shop** (`plugins/zw-wwe-shop/`, plugin vero, non solo di prova): prodotti affiliati WWE Shop a metà articolo. Si aggiorna con `curl -X POST -H "Content-Type: application/zip" --data-binary @dist/zw-wwe-shop.zip "$SITE/wp-json/zw-deploy/v1/plugin?slug=zw-wwe-shop&activate=1"`.
 
 ## Comandi
 
@@ -21,6 +22,7 @@ python3 dev/import-posts.py   # copia articoli recenti da zonawrestling.net (sal
 python3 dev/import-meta.py    # copia sottotitoli e valutazioni (td_post_theme_settings) dalle pagine pubbliche
 python3 dev/import-events.py  # copia o aggiorna tutti gli eventi e gli articoli collegati (--solo-eventi: solo gli articoli dei risultati)
 python3 dev/import-live.py    # copia gli aggiornamenti delle dirette (plugin WP Wrestling Live Pro): non stanno nel testo
+python3 dev/import-shop.py    # carica il catalogo WWE Shop (Impact) nel plugin ZW WWE Shop
 ```
 
 Dopo aver modificato classi Tailwind nei template: `npm run build` prima del deploy.
