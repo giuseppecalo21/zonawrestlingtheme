@@ -22,7 +22,7 @@ $zw_items  = function_exists( 'zw_menu_items' ) ? zw_menu_items() : array();
 							<span class="font-sofia font-black text-xl text-white">ZONA<span class="text-zw-red">WRESTLING</span>.NET</span>
 						<?php endif; ?>
 						<?php if ( zw_opt( 'footer_tagline' ) ) : ?>
-							<p class="text-xs text-white/45 mt-0.5"><?php echo esc_html( zw_opt( 'footer_tagline' ) ); ?></p>
+							<p class="text-xs text-white/65 mt-0.5"><?php echo esc_html( zw_opt( 'footer_tagline' ) ); ?></p>
 						<?php endif; ?>
 					</div>
 				</div>
@@ -56,7 +56,7 @@ $zw_items  = function_exists( 'zw_menu_items' ) ? zw_menu_items() : array();
 					) );
 				}
 				?>
-				<div class="text-white/35">© 2004–<?php echo esc_html( wp_date( 'Y' ) ); ?> ZonaWrestling.net • Tutti i diritti riservati</div>
+				<div class="text-white/65">© 2004–<?php echo esc_html( wp_date( 'Y' ) ); ?> ZonaWrestling.net • Tutti i diritti riservati</div>
 			</div>
 		</div>
 	</footer>

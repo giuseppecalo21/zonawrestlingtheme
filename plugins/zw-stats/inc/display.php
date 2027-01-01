@@ -64,7 +64,21 @@ function zw_stats_css() {
 .zw-stats .d{white-space:nowrap}
 .zw-stats details{margin-top:14px}
 .zw-stats summary{cursor:pointer;font-weight:700;font-size:14px}
-@media(max-width:480px){.zw-stats{padding:18px 16px}.zw-stats table{font-size:13px}}
+.zw-stats-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.zw-stats-tiles li{margin:0;padding:12px 12px 10px;border-radius:12px;background:#f2f4f8;font-size:12px;line-height:1.3;color:#4d5160;font-weight:600}
+.zw-stats-tiles b{display:block;font-family:"Sofia Sans",sans-serif;font-weight:900;font-size:32px;line-height:1;letter-spacing:-.03em;color:#0f1117;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.zw-stats-bar{display:flex;gap:3px;height:8px;margin:10px 0 0;border-radius:99px;overflow:hidden}
+.zw-stats-bar i{display:block;min-width:4px}
+.zw-stats-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0!important;font-size:13px!important;font-weight:700}
+.zw-stats-form span{margin-right:4px}
+.zw-stats .r{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:8px;color:#fff;font:800 13px/1 "Sofia Sans",sans-serif;font-style:normal}
+.zw-stats .rw,.zw-stats-bar .rw{background:#14713c}.zw-stats .rl,.zw-stats-bar .rl{background:#c01425}.zw-stats .rd,.zw-stats-bar .rd{background:#5d6272}
+.zw-stats-h{font-family:"Sofia Sans",sans-serif;font-weight:900!important;font-size:17px!important;margin:22px 0 2px!important}
+.zw-stats-list{list-style:none;margin:0;padding:0}
+.zw-stats-list li{display:flex;gap:12px;margin:0;padding:11px 0;border-bottom:1px solid #e6e8ee;font-size:15px;line-height:1.4}
+.zw-stats-list li:last-child{border-bottom:0}
+.zw-stats-list small{display:block;margin-top:2px;font-size:12.5px;color:#64687a}
+@media(max-width:480px){.zw-stats{padding:18px 16px}.zw-stats table{font-size:13px}.zw-stats-tiles{gap:6px}.zw-stats-tiles li{padding:10px 8px 8px;font-size:11px}.zw-stats-tiles b{font-size:26px}}
 ' ) . '</style>';
 }
 
@@ -82,41 +96,76 @@ function zw_stats_sources( $s ) {
 	return implode( ', ', $list ) . ' e ' . zw_stats_ple_name( $s );
 }
 
+/** Lettera dell'esito (V, S, N), con il testo completo per chi usa uno screen reader. */
+function zw_stats_badge( $result ) {
+	$t = array( 'w' => array( 'V', 'vittoria' ), 'l' => array( 'S', 'sconfitta' ), 'd' => array( 'N', 'senza vincitore' ) );
+	return '<i class="r r' . esc_attr( $result ) . '" role="img" aria-label="' . esc_attr( $t[ $result ][1] ) . '">' . $t[ $result ][0] . '</i>';
+}
+
+/** Ultimi cinque esiti, dal più vecchio al più recente. */
+function zw_stats_form_row( $s ) {
+	if ( count( $s['matches'] ) < 3 ) {
+		return '';
+	}
+	$last = array_slice( $s['matches'], -5 );
+	return '<p class="zw-stats-form"><span>' . ( 5 === count( $last ) ? 'Ultimi cinque match' : 'Andamento' ) . '</span>' . implode( '', array_map( function ( $m ) {
+		return zw_stats_badge( $m['result'] );
+	}, $last ) ) . '</p>';
+}
+
+/** Numeri grandi e barra delle proporzioni. */
+function zw_stats_tiles( $r ) {
+	$html = '<ul class="zw-stats-tiles">';
+	foreach ( array( 'n' => 'Match', 'w' => 1 === $r['w'] ? 'Vittoria' : 'Vittorie', 'l' => 1 === $r['l'] ? 'Sconfitta' : 'Sconfitte', 'd' => 'Senza vincitore' ) as $k => $label ) {
+		$html .= '<li><b>' . (int) $r[ $k ] . '</b>' . $label . '</li>';
+	}
+	$html .= '</ul><div class="zw-stats-bar" aria-hidden="true">';
+	foreach ( array( 'w', 'd', 'l' ) as $k ) {
+		$html .= $r[ $k ] ? '<i class="r' . $k . '" style="flex:' . (int) $r[ $k ] . '"></i>' : '';
+	}
+	return $html . '</div>';
+}
+
 /** Box breve per gli articoli. */
 function zw_stats_box( $s, $url = '' ) {
 	$t    = zw_stats_sentences( $s );
 	$link = $url ? ' <a href="' . esc_url( $url ) . '">Tutte le statistiche di ' . esc_html( $s['name'] ) . ' →</a>' : '';
 	return zw_stats_css() . '<aside class="zw-stats not-prose" aria-label="Statistiche"><p class="zw-stats-title">' . esc_html( $s['name'] ) . ' in numeri</p>'
 		. '<p>' . esc_html( $t['main'] ) . ( isset( $t['streak'] ) ? ' ' . esc_html( $t['streak'] ) : '' ) . '</p>'
-		. '<p>' . esc_html( $t['last'] ) . '</p>' . zw_stats_foot( $s, $link ) . '</aside>';
+		. '<p>' . esc_html( $t['last'] ) . '</p>' . zw_stats_form_row( $s ) . zw_stats_foot( $s, $link ) . '</aside>';
 }
 
 /** Scheda completa per la pagina del tag. */
 function zw_stats_card( $s ) {
 	$t    = zw_stats_sentences( $s );
 	$html = zw_stats_css() . '<section class="zw-stats" style="margin-top:0"><h2 class="zw-stats-title">Le statistiche di ' . esc_html( $s['name'] ) . '</h2>'
-		. '<p>' . esc_html( $t['main'] ) . ( isset( $t['streak'] ) ? ' ' . esc_html( $t['streak'] ) : '' ) . '</p>';
+		. '<p>' . esc_html( $t['main'] ) . ( isset( $t['streak'] ) ? ' ' . esc_html( $t['streak'] ) : '' ) . '</p>'
+		. zw_stats_tiles( $s['total'] ) . zw_stats_form_row( $s );
 
-	$html .= '<div class="zw-stats-scroll"><table><thead><tr><th scope="col">' . esc_html( zw_stats_period() ) . '</th><th scope="col" class="n">Match</th><th scope="col" class="n">Vittorie</th><th scope="col" class="n">Sconfitte</th><th scope="col" class="n">Senza vincitore</th></tr></thead><tbody>';
-	foreach ( array( 'tv' => 'Match televisivi', 'ple' => ucfirst( zw_stats_ple_name( $s ) ), 'total' => 'Totale', 'solo' => 'Di cui uno contro uno' ) as $k => $label ) {
-		if ( $s[ $k ]['n'] ) {
+	// La tabella serve solo se c'è qualcosa da distinguere.
+	$parts = array_filter( array( 'tv' => 'Match televisivi', 'ple' => ucfirst( zw_stats_ple_name( $s ) ), 'solo' => 'Uno contro uno' ), function ( $k ) use ( $s ) {
+		return $s[ $k ]['n'] && $s[ $k ]['n'] < $s['total']['n'];
+	}, ARRAY_FILTER_USE_KEY );
+	if ( $parts ) {
+		$html .= '<div class="zw-stats-scroll"><table><thead><tr><th scope="col">Nel dettaglio</th><th scope="col" class="n">Match</th><th scope="col" class="n"><abbr title="Vittorie" style="text-decoration:none">V</abbr></th><th scope="col" class="n"><abbr title="Sconfitte" style="text-decoration:none">S</abbr></th><th scope="col" class="n"><abbr title="Senza vincitore" style="text-decoration:none">N</abbr></th></tr></thead><tbody>';
+		foreach ( $parts as $k => $label ) {
 			$html .= '<tr><th scope="row">' . esc_html( $label ) . '</th>';
 			foreach ( array( 'n', 'w', 'l', 'd' ) as $c ) {
 				$html .= '<td class="n">' . (int) $s[ $k ][ $c ] . '</td>';
 			}
 			$html .= '</tr>';
 		}
+		$html .= '</tbody></table></div>';
 	}
-	$html .= '</tbody></table></div>';
 
 	$rows = array_slice( array_reverse( $s['matches'] ), 0, 50 );
 	$row  = function ( $m ) {
-		return '<tr><td class="d">' . ( $m['date'] ? '<time datetime="' . esc_attr( $m['date'] ) . '">' . esc_html( gmdate( 'd.m.Y', strtotime( $m['date'] ) ) ) . '</time>' : '—' ) . '</td><td><a href="' . esc_url( get_permalink( $m['post'] ) ) . '">' . esc_html( $m['show'] ) . '</a></td><td>' . esc_html( mb_strtoupper( mb_substr( zw_stats_match_text( $m, false ), 0, 1 ) ) . mb_substr( zw_stats_match_text( $m, false ), 1 ) ) . '</td></tr>';
+		$text = zw_stats_match_text( $m, false );
+		return '<li>' . zw_stats_badge( $m['result'] ) . '<div>' . esc_html( mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 ) ) . '<small><a href="' . esc_url( get_permalink( $m['post'] ) ) . '">' . esc_html( $m['show'] ) . '</a>' . ( $m['date'] ? ', <time datetime="' . esc_attr( $m['date'] ) . '">' . esc_html( zw_stats_day( $m['date'] ) ) . '</time>' : '' ) . '</small></div></li>';
 	};
-	$head  = '<thead><tr><th scope="col">Data</th><th scope="col">Show</th><th scope="col">Esito</th></tr></thead>';
-	$html .= '<div class="zw-stats-scroll"><table><caption>Ultimi match</caption>' . $head . '<tbody>' . implode( '', array_map( $row, array_slice( $rows, 0, 5 ) ) ) . '</tbody></table></div>';
+	$html .= '<h3 class="zw-stats-h">Ultimi match</h3><ul class="zw-stats-list">' . implode( '', array_map( $row, array_slice( $rows, 0, 5 ) ) ) . '</ul>';
 	if ( count( $rows ) > 5 ) {
-		$html .= '<details><summary>Mostra i match precedenti</summary><div class="zw-stats-scroll"><table>' . $head . '<tbody>' . implode( '', array_map( $row, array_slice( $rows, 5 ) ) ) . '</tbody></table></div></details>';
+		$html .= '<details><summary>Mostra i match precedenti (' . ( count( $rows ) - 5 ) . ')</summary><ul class="zw-stats-list">' . implode( '', array_map( $row, array_slice( $rows, 5 ) ) ) . '</ul></details>';
 	}
 	return $html . zw_stats_foot( $s ) . '</section>';
 }
