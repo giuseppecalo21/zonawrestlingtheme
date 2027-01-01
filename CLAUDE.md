@@ -84,6 +84,17 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
   - copertina al posto degli iframe di YouTube nel testo;
   - pulizia dei transient.
 
+## Plugin ZW Statistiche (prototipo, 30 dicembre 2026)
+
+- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
+- Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
+- Deciso: Worlds Collide, John Cena Classic e Saturday Night's Main Event contano come match televisivi. In produzione mancano i loro articoli in Risultati (sullo staging li crea `dev/add-specials.py`) e il John Cena Classic non è in calendario.
+- I risultati li scrive l'attività programmata "Risultati automatici" (quattro giri al giorno, fonte Fightful); PLE e speciali del main roster WWE li scrive Giuseppe. Il 30.12.2026 il prompt dell'attività è stato aggiornato con le regole sull'elenco dei match; le stesse, per gli articoli scritti a parte, sono in `plugins/zw-stats/PROMPT-RISULTATI.md`.
+- Prova a vuoto del prompt (30.12.2026, tre show): 24 match su 24 corretti; Fightful non riportava il main event dell'11.11, quindi ora per gli show settimanali WWE/AEW e i PPV di NXT e AEW è obbligatoria una seconda fonte. Attenzione: `fire_trigger` con un testo aggiunto esegue PRIMA un giro normale (che può pubblicare) e POI legge il testo.
+- Avvisi via email attivi sullo staging (indirizzo nelle impostazioni del plugin, mai nel codice); prova immediata con `POST zw-stats/v1/mail`. In produzione l'indirizzo va reimpostato.
+- Deciso: il plugin non svuota la cache; i numeri si aggiornano quando scade la copia della pagina (il box riporta la data dei dati).
+- Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
+
 ## Aperto
 
 - **Da ricordare a Giuseppe quando si va online** (le pubblica lui, l'ha chiesto il 31/12/2026): le tre pagine istituzionali, testi in https://claude.ai/artifact/LKuKg1Mkmob5PYjK865BSF.
