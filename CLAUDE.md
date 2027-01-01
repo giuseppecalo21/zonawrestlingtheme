@@ -94,6 +94,14 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 - Se il server blocca `fast.php`, ricerca e contatore passano da soli alle rotte REST (provato).
 - Prova con gli indirizzi senza `/tag/` e `/category/`: pagine, canonical, pagine numerate e statistiche a posto. Provato con un'imitazione, non con il plugin vero di Giuseppe.
 
+## FANTA ZW (prova, 1° gennaio 2027)
+
+- Plugin a parte `plugins/zw-fanta/` **0.1.0**: leggi il suo README e `REGOLAMENTO.md`. Richiede ZW Statistiche. Attivo sullo staging alla pagina `/fanta/` (`[zw_fanta]`), **non in produzione**: lo decide Giuseppe, e mai insieme al cambio di tema.
+- Regole scelte sui dati: via contratti, malus, promo, armi e main event (i report non li dicono); barra SPECIAL per chi resta fermo; cintura settimanale; tre duelli a settimana più la schedina PLE. Simulazioni e motivi: rapporto privato https://claude.ai/artifact/JqXCR9dvbC256pX729jX6B.
+- Personaggi a pixel generati da schede JSON (128 wrestler WWE), aggiornabili con il server MCP `zw-fanta/v1/mcp` (foto dal sito → scheda → anteprima → salvataggio). Chi non è riconoscibile nelle foto resta in sagoma: non inventare.
+- Sullo staging ci sono 12 giocatori finti («CPU …» e «Sfidante di prova»): si tolgono con `admin/demo {"via":1}`. Il vecchio «Fantawrestling PWA» è un altro plugin: non toccato.
+- Aperto: AEW sì o no; durata delle stagioni; attività programmata per personaggi e schedina; prova di una chiusura vera (lunedì 4 gennaio alle 20); parere legale su nomi, immagini e premi.
+
 ## Ritorno a Newspaper
 
 `dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale su WordPress 7.2 con un finto Newspaper.

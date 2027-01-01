@@ -29,7 +29,7 @@ function zwf_admin_page() {
 		echo '<option value="' . esc_attr( $k ) . '"' . selected( $o['mode'], $k, false ) . '>' . esc_html( $t ) . '</option>';
 	}
 	echo '</select></td></tr><tr><th>Prima settimana che conta</th><td><input name="zwf[start]" value="' . esc_attr( $o['start'] ) . '" pattern="\d{4}-W\d{2}"></td></tr>';
-	echo '<tr><th>Nome della stagione</th><td><input name="zwf[season]" value="' . esc_attr( $o['season'] ) . '"></td></tr><tr><th>Federazioni</th><td>';
+	echo '<tr><th>Nome della stagione</th><td><input name="zwf[season]" value="' . esc_attr( $o['season'] ) . '"><p class="description">Cambiando il nome comincia una stagione nuova: la classifica riparte da zero; album, gettoni e cinture restano.</p></td></tr><tr><th>Federazioni</th><td>';
 	foreach ( array( 'WWE', 'AEW' ) as $fed ) {
 		echo '<label><input type="checkbox" name="zwf[feds][]" value="' . esc_attr( $fed ) . '"' . checked( in_array( $fed, $o['feds'], true ), true, false ) . '> ' . esc_html( $fed ) . '</label> ';
 	}

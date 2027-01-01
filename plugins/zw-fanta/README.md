@@ -8,6 +8,8 @@ FANTA ZW, il fantawrestling a 16 bit. Plugin a parte, non incluso nel tema. Rich
 2. Crea una pagina con dentro solo `[zw_fanta]`.
 3. Strumenti → FANTA ZW: **Spento**, **Anteprima** (solo la redazione) o **Aperto a tutti**; prima settimana che conta, federazioni, wrestler esclusi.
 
+**Stagioni**: cambiando il nome della stagione nelle impostazioni la classifica riparte da zero. Album, gettoni e cinture restano.
+
 Un solo appuntamento resta a mano, o all'MCP: la schedina dei PLE. Senza schedina il gioco va avanti con i tre duelli.
 
 ## Come funziona

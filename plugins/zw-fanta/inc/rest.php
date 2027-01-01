@@ -128,7 +128,11 @@ function zwf_admin_do( $what, $a ) {
 			$o['start'] = $a['start'];
 		}
 		if ( is_string( $a['season'] ) && '' !== $a['season'] ) {
-			$o['season'] = sanitize_text_field( $a['season'] );
+			$name = sanitize_text_field( $a['season'] );
+			if ( $name !== $o['season'] ) { // Stagione nuova: riparte solo la classifica. Album, gettoni e cinture restano.
+				$wpdb->query( 'UPDATE ' . zwf_table( 'players' ) . ' SET season_points = 0' ); // phpcs:ignore
+			}
+			$o['season'] = $name;
 		}
 		if ( null !== $a['exclude'] ) {
 			$list         = is_array( $a['exclude'] ) ? $a['exclude'] : preg_split( '/\R/u', (string) $a['exclude'] );
