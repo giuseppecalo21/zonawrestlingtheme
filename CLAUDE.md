@@ -30,7 +30,7 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 - Home = pagina statica. Avatar degli autori = file locali, non Gravatar.
 - Il **plugin custom Gemini/SEO** stampa meta description, Open Graph, X e uno `NewsArticle`. Newspaper stampa Open Graph doppi (difettosi) e il BreadcrumbList. Il tema stampa questi tag solo se mancano nell'`<head>` (`inc/seo.php`, `inc/schema.php`).
 - Disqus 3.1.6 (il tema ne fa partire gli script vicino ai commenti), consenso Clickio + ProjectADV, AdSense, Prebid.
-- Giuseppe può dare accesso alla produzione: servirà per adattare il tema al plugin eventi vero (ZW Events Calendar), ai suoi campi e alle categorie reali. Oggi lo staging usa un plugin sostituto (`dev/zw-events-stub/`).
+- Giuseppe può dare accesso alla produzione: servirà per adattare il tema al plugin eventi vero (ZW Events Calendar), ai suoi campi e alle categorie reali. Dal 30/12/2026 lo staging usa il vero ZW Events Calendar 2.1 (sostituto eliminato). Il plugin filtra per data ogni elenco di `zw_event`: le query nuove del tema devono passare `ZW_EVENT_NO_FILTER`. Stato degli altri plugin: `dev/plugin-inventario.md`.
 
 ## Citabilità AI (chat dedicata)
 

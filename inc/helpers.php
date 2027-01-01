@@ -265,11 +265,15 @@ add_action( 'transition_post_status', function ( $new, $old, $post ) {
 }, 10, 3 );
 add_action( 'edited_term', 'zw_flush_fragments' );
 add_action( 'switch_theme', 'zw_flush_fragments' );
-add_action( 'updated_post_meta', function ( $meta_id, $object_id, $meta_key ) {
-	if ( 0 === strpos( (string) $meta_key, '_zw_event_' ) || '_thumbnail_id' === $meta_key ) {
-		zw_flush_fragments();
-	}
-}, 10, 3 );
+// Anche 'added': un evento creato dalle API riceve i campi dopo la pubblicazione.
+foreach ( array( 'added_post_meta', 'updated_post_meta' ) as $zw_hook ) {
+	add_action( $zw_hook, function ( $meta_id, $object_id, $meta_key ) {
+		if ( 0 === strpos( (string) $meta_key, '_zw_event_' ) || '_thumbnail_id' === $meta_key ) {
+			zw_flush_fragments();
+		}
+	}, 10, 3 );
+}
+unset( $zw_hook );
 
 /* ---------------------------------------------------------------------------
  * Icone e piccoli componenti

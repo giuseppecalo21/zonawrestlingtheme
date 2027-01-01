@@ -11,6 +11,8 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'automatic-feed-links' );
+	// Come in Newspaper: YouTube Auto Publisher assegna il formato "video" solo se il tema lo dichiara.
+	add_theme_support( 'post-formats', array( 'video', 'gallery' ) );
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'align-wide' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
