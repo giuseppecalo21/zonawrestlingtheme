@@ -10,10 +10,10 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 - Prima di dire che qualcosa funziona, provalo sullo staging (HTML, screenshot, Lighthouse). Se non hai potuto provarlo, dillo chiaramente.
 - Sul sito di produzione non si scrive nulla senza chiedere.
 
-## Stato (30 dicembre 2026)
+## Stato (1° gennaio 2027)
 
-- Versione **1.2.0** più le modifiche per la citabilità AI, sullo staging (commit in `deployed.ref`, branch `claude/ecstatic-ramanujan-cn2jyl`).
-- Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Contiene tutto il lavoro: i vecchi branch `claude/...` sono superati.
+- Versione **1.3.0** sullo staging (commit in `deployed.ref`, branch `claude/ecstatic-wright-2h7vso`), con dentro anche il lavoro su eventi e plugin (`claude/ecstatic-babbage-wellkl`). Nessuno dei due è ancora nel branch principale.
+- Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). I vecchi branch `claude/...` sono superati, tranne quelli citati qui sopra.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
 
@@ -28,16 +28,48 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 - Hosting managedserver.it con nginx e **Varnish**, più WP Rocket. Le immagini `.jpg` vengono servite come WebP dal server (stesso indirizzo).
 - Home = pagina statica. Avatar degli autori = file locali, non Gravatar.
-- Il **plugin custom Gemini/SEO** stampa meta description, Open Graph, X e uno `NewsArticle`. Newspaper stampa Open Graph doppi (difettosi) e il BreadcrumbList. Il tema stampa questi tag solo se mancano nell'`<head>` (`inc/seo.php`, `inc/schema.php`).
+- Il **plugin Gemini/SEO** («ZonaWrestling AI SEO & Discover», in produzione 4.0.4) stampa meta description, Open Graph, X e un `NewsArticle`. Newspaper aggiunge Open Graph doppi, microdata (le analisi con voto risultano **prodotti in vendita a 0 dollari**) e un BreadcrumbList. Con il tema nuovo vale la divisione descritta in «Dati strutturati».
 - Disqus 3.1.6 (il tema ne fa partire gli script vicino ai commenti), consenso Clickio + ProjectADV, AdSense, Prebid.
 - Giuseppe può dare accesso alla produzione: servirà per adattare il tema al plugin eventi vero (ZW Events Calendar), ai suoi campi e alle categorie reali. Dal 30/12/2026 lo staging usa il vero ZW Events Calendar 2.1 (sostituto eliminato). Il plugin filtra per data ogni elenco di `zw_event`: le query nuove del tema devono passare `ZW_EVENT_NO_FILTER`. Stato degli altri plugin: `dev/plugin-inventario.md`.
 
 ## Citabilità AI (chat dedicata)
 
 - Anno di nascita del sito: **2004**, come sezione wrestling di Play.it USA (lo dicono Giuseppe e l'articolo https://zonawrestling.net/chiedilo-a-zona-wrestling-191/). La pagina «Chi siamo» in produzione dice ancora 2007.
-- Fatto: campo «Fonti» (`zw_fonti`, una per riga: `Nome | URL`) a fine articolo; «Ultima modifica» sotto la firma se l'articolo è toccato oltre 10 minuti dopo l'uscita; «In breve» e fonti nel `NewsArticle` (`abstract`, `citation`). Se il `NewsArticle` è di un plugin, il tema lo completa invece di duplicarlo (`zw_schema_complete_article`): logo del publisher, lingua, entità nel titolo.
+- Fatto: campo «Fonti» (`zw_fonti`, una per riga: `Nome | URL`) a fine articolo; «Ultima modifica» sotto la firma se l'articolo è toccato oltre 10 minuti dopo l'uscita; «In breve» e fonti nel `NewsArticle` (`abstract`, `citation`).
 - Da chiarire con managedserver.it: in produzione le richieste con user agent GPTBot, ChatGPT-User, ClaudeBot, CCBot, Amazonbot e Bytespider vengono interrotte (prova del 28/12 da un IP non ufficiale: può essere un filtro contro i crawler falsi).
 - I plugin di Giuseppe non presenti sullo staging e le schede evento con i risultati sono seguiti in un'altra chat.
+
+## Dati strutturati: decisioni (approvate da Giuseppe il 1° gennaio 2027)
+
+Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
+
+**Chi fa cosa.** Il tema scrive tutti i dati strutturati, in un solo blocco per pagina (`inc/schema.php`). Il plugin Gemini scrive solo descrizione e anteprime social: il suo `NewsArticle` viene tolto dalla pagina (se si cambia tema, torna da solo). Unica eccezione le dirette: il `LiveBlogPosting` resta a WP Wrestling Live, l'unico a conoscere gli aggiornamenti; il tema ne corregge testata e descrizione.
+
+| Pagina | Dati | Note |
+| --- | --- | --- |
+| Home | `NewsMediaOrganization`, `WebSite` | nome, logo, 2004, social |
+| Articoli e risultati | `NewsArticle`, percorso | nessun dato su wrestler o match |
+| Analisi con voto | + `Review` di un `Episode` | programma e data presi dal titolo («Raw 23.09.2019 …»); se non tornano, niente recensione |
+| Video | + `VideoObject` | canale e data veri; se YouTube non comunica la data, niente video |
+| Tag, categorie, federazioni, calendario, pagine | solo percorso | |
+| Autori | `ProfilePage`, percorso | nome, biografia, social, foto solo se caricata sul sito (Gravatar può essere una sagoma) |
+| Eventi | `SportsEvent`, percorso | nome, data, luogo, federazioni; senza luogo niente evento |
+
+**Da non rimettere**, perché possono diventare falsi senza che nessuno se ne accorga, o perché Google li vieta o li ignora:
+- federazione, ruolo o scheda (`Person`, `ProfilePage`) di un wrestler: `ProfilePage` è per chi fa parte del sito, quindi gli autori;
+- ruolo e `worksFor` degli autori; stato dell'evento (`eventStatus`);
+- «Show italiani» come organizzatore: è una raccolta, non una federazione (opzione `not_feds`);
+- `Product`, `FAQPage`, casella di ricerca, `ItemList` sulle liste di notizie;
+- schemi «per le AI»: Google dice che non ne servono.
+
+**Altre decisioni.**
+- «Redazione di Zona Wrestling» è `Organization`, non `Person`: Personalizza → Social e Google → Firme collettive.
+- Logo per Google leggibile su fondo bianco: di base il bollo nero (`assets/img/logo-testata.png`, 152 px), sostituibile in Personalizza → Social e Google.
+- Canonical su tag, categorie, autori, calendario e federazioni; ogni pagina numerata rimanda a sé stessa.
+- **Titoli in Google: quelli della redazione**, «Titolo | Zona Wrestling» come con Newspaper. Il tema blocca i titoli SEO del plugin; per provarli più avanti c'è il filtro `zw_use_ai_titles`. Mai insieme al cambio di tema.
+- Pulsante di fine articolo: «preferiti» e non più «fonti preferite», come chiede Google.
+
+**Plugin Gemini 4.1.0** (consegnato a Giuseppe, non è nel repository perché è pubblico): conta i caratteri, chiede una sola correzione e, se non basta, usa il titolo della redazione intero; descrizioni chiuse a fine frase o parola; titoli già tagliati sostituiti in lettura; nuovi tentativi dopo 1, 3, 30 minuti e 6 ore; motivo dell'errore nel riquadro dell'articolo. Provato sullo staging con risposte finte, non con Gemini vero.
 
 ## Fatto di recente
 
@@ -59,7 +91,9 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
   - Prima di pubblicare, due frasi da correggere: «ogni articolo viene ideato, scritto e pubblicato da una persona» (alcune notizie escono in automatico: «di norma gli articoli vengono…») e «giornalisti professionisti» al plurale (da rivedere con lui).
   - Da completare: quando si usa la firma «Redazione di Zona Wrestling»; la data in fondo ai Criteri.
   - Dopo la pubblicazione, nel tema: link ai Criteri nel footer; `publishingPrinciples` e `correctionsPolicy` in `inc/schema.php`.
+- **Al lancio, per i dati strutturati**: pagina «Chi siamo» con il 2004; un tag, un'analisi, un video, un evento e un autore nel Test dei risultati avanzati di Google; chiave YouTube in Personalizza (senza, alcuni video possono restare senza dati); Search Console nelle settimane dopo.
+- Da correggere in produzione: la descrizione del tag Vince McMahon lo dà ancora presidente e CEO della WWE; `wwe-summerslam-2026-night-2` non ha la data.
+- Da chiedere a Giuseppe: bollo del logo in alta definizione (oggi 152 px).
 - Da verificare in produzione: banner Clickio con il reset CSS di Tailwind; che il preload LCP di WP Rocket usi la stessa variante del `srcset`; esclusione del cookie di anteprima da WP Rocket **e** da Varnish.
 - Da decidere con Giuseppe: `noindex` sui tag con pochi articoli; copertina leggera anche per gli embed di X/Instagram; creazione di `main` e pulizia dei branch vecchi.
-- Segnalato, ma è del plugin Gemini: nello `NewsArticle` il titolo contiene `&#8217;` e il publisher non ha il logo.
 - Banner (Ad Inserter): `min-height` sugli slot sopra la piega e sidebar dell'articolo "solo desktop" con inserimento lato client (dettagli nel README).

@@ -10,7 +10,7 @@ Il repository è **pubblico**: gli zip dei plugin non vanno caricati qui prima d
 | Plugin | Cosa si vede da fuori | Stato |
 | --- | --- | --- |
 | ZW Events Calendar | `zw_event`, `zw_federation`, parametro `zw_events`, widget `zw_upcoming_events`, blocco `zw-events-block` | **provato, tema adattato** |
-| Gemini/SEO | description, Open Graph, X e `NewsArticle` negli articoli | codice da ricevere |
+| Gemini/SEO 4.0.4 | description, Open Graph, X e `NewsArticle` negli articoli | **provato, tema adattato**; 4.1.0 consegnata a Giuseppe (attiva sullo staging senza chiave) |
 | ZW REST Subtitle 1.0.1 | `POST zw/v1/subtitle/{id}` | **provato, funziona da sé** |
 | Redazione dinamica 1.1.0 | `[zw_redazione]` nella pagina «Staff» | **provato, funziona da sé** |
 | X Post Carousel Gallery 1.2.0 | caroselli `xcg-…` negli articoli | **provato, tema adattato** |
