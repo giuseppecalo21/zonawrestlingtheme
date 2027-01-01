@@ -5,6 +5,7 @@
  * - Home: NewsMediaOrganization (la testata) e WebSite (nome del sito).
  * - Articoli: NewsArticle e BreadcrumbList; in più Review della puntata per le analisi
  *   con voto e VideoObject per i video.
+ * - Dirette: come gli articoli, più il LiveBlogPosting del plugin WP Wrestling Live.
  * - Autori: ProfilePage e BreadcrumbList.
  * - Eventi: SportsEvent (solo se si conosce il luogo) e BreadcrumbList.
  * - Categorie, tag, calendario, federazioni e pagine: solo BreadcrumbList.
@@ -341,7 +342,11 @@ function zw_schema_graph() {
 	return apply_filters( 'zw_schema_graph', array_values( array_filter( $graph ) ) );
 }
 
-// Toglie dall'<head> l'articolo stampato da un plugin: quello valido è del tema.
+/*
+ * Toglie dall'<head> l'articolo stampato da un plugin: quello valido è del tema. La cronaca
+ * delle dirette (LiveBlogPosting) resta al plugin WP Wrestling Live, l'unico a conoscere gli
+ * aggiornamenti: si sistemano solo la testata (il suo logo può essere vuoto) e la descrizione.
+ */
 add_filter( 'zw_head_html', function ( $head ) {
 	if ( ! is_singular( 'post' ) || zw_seo_plugin_active() ) {
 		return $head;
@@ -349,6 +354,12 @@ add_filter( 'zw_head_html', function ( $head ) {
 	$out = preg_replace_callback( '#<script\b[^>]*application/ld\+json[^>]*>(.*?)</script>\s*#is', function ( $m ) {
 		$data = json_decode( trim( $m[1] ), true );
 		$type = is_array( $data ) && isset( $data['@type'] ) ? (array) $data['@type'] : array();
+		if ( in_array( 'LiveBlogPosting', $type, true ) ) {
+			$data['publisher']   = zw_schema_organization();
+			$data['description'] = zw_schema_text( isset( $data['description'] ) ? $data['description'] : '' );
+			$json                = wp_json_encode( array_filter( $data ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG );
+			return $json ? '<script type="application/ld+json">' . $json . "</script>\n" : $m[0];
+		}
 		return array_intersect( $type, array( 'NewsArticle', 'Article', 'BlogPosting' ) ) ? '' : $m[0];
 	}, $head );
 	return null === $out ? $head : $out;
