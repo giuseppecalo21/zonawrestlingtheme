@@ -15,7 +15,9 @@ function zw_seo_plugin_active() {
 
 /** Testo breve per description e anteprime (max ~155 caratteri, senza tagliare le parole). */
 function zw_seo_snippet( $text, $max = 155 ) {
-	$text = html_entity_decode( wp_strip_all_tags( strip_shortcodes( (string) $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = preg_replace( '#<h[1-6]\b.*?</h[1-6]>#is', ' ', (string) $text ); // I titoletti si fonderebbero con il testo.
+	$text = preg_replace( '#<(?:br|/p|/li|/div|/blockquote)\b[^>]*>#i', ' $0', $text );
+	$text = html_entity_decode( wp_strip_all_tags( strip_shortcodes( $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = trim( preg_replace( '/\s+/u', ' ', $text ) );
 	$text = trim( preg_replace( '#(?:https?:)?//\S+#', '', $text ) );
 	if ( mb_strlen( $text ) <= $max ) {
@@ -62,19 +64,41 @@ function zw_seo_image( $attachment_id ) {
 	return array( $full[0], (int) $full[1], (int) $full[2] );
 }
 
+/**
+ * Descrizione di un contenuto: quella del plugin Gemini/SEO, se c'è, altrimenti
+ * sottotitolo, riassunto o inizio del testo. La stessa per meta tag e dati strutturati.
+ */
+function zw_seo_description( $post ) {
+	if ( 'post' === $post->post_type ) {
+		$desc = trim( (string) get_post_meta( $post->ID, '_zw_seo_desc', true ) );
+		if ( $desc ) {
+			// Le versioni del plugin fino alla 4.0.4 tagliavano a 155 caratteri, anche a metà parola.
+			$cut = mb_strlen( $desc ) >= 154 && ! preg_match( '/[.!?…»”")]$/u', $desc );
+			return $cut ? rtrim( preg_replace( '/\s+\S*$/u', '', $desc ), ' ,;:' ) . '…' : $desc;
+		}
+		$desc = zw_subtitle( $post );
+		if ( $desc ) {
+			return zw_seo_snippet( $desc );
+		}
+	}
+	return zw_seo_snippet( has_excerpt( $post ) ? $post->post_excerpt : $post->post_content );
+}
+
 /** Meta description, Open Graph e X della pagina corrente: [ nome => valore ]. */
 function zw_seo_tags() {
 	$tags = array();
-	if ( is_singular( array( 'post', 'page', ZW_EVENT_TYPE ) ) ) {
-		$post = get_queried_object();
-		$desc = '';
-		if ( 'post' === $post->post_type ) {
-			$desc = zw_subtitle( $post );
-		}
-		if ( ! $desc ) {
-			$desc = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
-		}
-		$desc  = zw_seo_snippet( $desc );
+	if ( is_front_page() ) { // Anche quando la home è una pagina statica, come in produzione.
+		$desc = zw_seo_snippet( get_bloginfo( 'description' ) . '. ' . zw_opt( 'footer_tagline' ) );
+		$tags = array(
+			'description'    => $desc,
+			'og:type'        => 'website',
+			'og:title'       => get_bloginfo( 'name' ),
+			'og:description' => $desc,
+			'og:url'         => home_url( '/' ),
+		);
+	} elseif ( is_singular( array( 'post', 'page', ZW_EVENT_TYPE ) ) ) {
+		$post  = get_queried_object();
+		$desc  = zw_seo_description( $post );
 		$image = zw_seo_image( get_post_thumbnail_id( $post ) );
 		$tags  = array(
 			'description'    => $desc,
@@ -92,15 +116,6 @@ function zw_seo_tags() {
 			$tags['article:published_time'] = get_the_date( 'c', $post );
 			$tags['article:modified_time']  = get_the_modified_date( 'c', $post );
 		}
-	} elseif ( is_front_page() ) {
-		$desc = zw_seo_snippet( get_bloginfo( 'description' ) . '. ' . zw_opt( 'footer_tagline' ) );
-		$tags = array(
-			'description'    => $desc,
-			'og:type'        => 'website',
-			'og:title'       => get_bloginfo( 'name' ),
-			'og:description' => $desc,
-			'og:url'         => home_url( '/' ),
-		);
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$desc = zw_seo_snippet( term_description() );
 		if ( $desc ) {
@@ -124,7 +139,8 @@ function zw_seo_tags() {
  * Il tema stampa solo ciò che manca. L'<head> prodotto da WordPress e dai plugin viene
  * raccolto e, alla fine, si aggiungono description, Open Graph, X e dati strutturati
  * soltanto se nessun altro li ha già stampati (per esempio il plugin SEO del sito):
- * niente doppioni, e niente buchi il giorno in cui un plugin viene spento.
+ * niente doppioni, e niente buchi il giorno in cui un plugin viene spento. I dati
+ * strutturati fanno eccezione: li scrive sempre il tema (inc/schema.php).
  */
 add_action( 'wp_head', function () {
 	$GLOBALS['zw_head_ob_level'] = ob_get_level();
@@ -165,8 +181,46 @@ add_action( 'zw_head_missing', function ( $head ) {
 		$attr = ( 0 === strpos( $key, 'og:' ) || 0 === strpos( $key, 'article:' ) ) ? 'property' : 'name';
 		printf( '<meta %s="%s" content="%s" />' . "\n", $attr, esc_attr( $key ), esc_attr( $value ) );
 	}
-	// WordPress stampa il canonical solo sui contenuti singoli: con la home "ultimi articoli" manca.
-	if ( is_front_page() && is_home() && ! is_paged() && ! preg_match( '/<link[^>]+rel=["\']canonical["\']/i', $head ) ) {
-		printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( home_url( '/' ) ) );
+	// WordPress stampa il canonical solo sui contenuti singoli.
+	$canonical = zw_seo_canonical();
+	if ( $canonical && ! preg_match( '/<link[^>]+rel=["\']canonical["\']/i', $head ) ) {
+		printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( $canonical ) );
 	}
+} );
+
+/**
+ * Indirizzo canonico di home "ultimi articoli", categorie, tag, autori, calendario e
+ * federazioni: ogni pagina dell'archivio rimanda a sé stessa, senza parametri estranei.
+ */
+function zw_seo_canonical() {
+	if ( is_front_page() && is_home() ) {
+		return is_paged() ? '' : home_url( '/' );
+	}
+	$url  = zw_archive_url();
+	$page = (int) get_query_var( 'paged' );
+	if ( ! $url ) {
+		return '';
+	}
+	if ( $page > 1 ) {
+		$url = get_option( 'permalink_structure' ) ? user_trailingslashit( trailingslashit( $url ) . 'page/' . $page, 'paged' ) : add_query_arg( 'paged', $page, $url );
+	}
+	if ( ( is_post_type_archive( ZW_EVENT_TYPE ) || is_tax( 'zw_federation' ) ) && 'upcoming' !== zw_event_mode() ) {
+		$url = add_query_arg( 'zw_events', zw_event_mode(), $url );
+	}
+	return $url;
+}
+
+/*
+ * Titolo per Google: quello della redazione, «Titolo | Zona Wrestling», come con Newspaper.
+ * Il plugin Gemini/SEO chiederebbe a WordPress di usare il suo: cambiare insieme tema e
+ * titoli renderebbe impossibile capire la causa di un calo. Per provarli in futuro:
+ * add_filter( 'zw_use_ai_titles', '__return_true' ).
+ */
+add_action( 'wp', function () {
+	if ( ! apply_filters( 'zw_use_ai_titles', false ) ) {
+		remove_filter( 'pre_get_document_title', 'zw_ai_seo_document_title', 99 );
+	}
+} );
+add_filter( 'document_title_separator', function () {
+	return '|';
 } );

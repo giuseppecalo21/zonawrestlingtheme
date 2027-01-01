@@ -12,6 +12,11 @@ $zw_args = wp_parse_args( isset( $args ) ? $args : array(), array( 'kicker' => '
 zw_stage_open( 'pb-10 sm:pb-14' );
 ?>
 	<section class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+		<?php
+		if ( zw_breadcrumb_current() ) {
+			get_template_part( 'template-parts/breadcrumb', null, array( 'current' => true ) );
+		}
+		?>
 		<div class="flex items-center gap-4 sm:gap-5">
 			<?php if ( $zw_args['avatar'] ) : ?>
 				<?php echo get_avatar( $zw_args['avatar'], 192, '', '', array( 'class' => 'zw-round w-16 h-16 sm:w-24 sm:h-24 object-cover shrink-0' ) ); ?>

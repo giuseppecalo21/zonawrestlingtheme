@@ -19,12 +19,7 @@ $zw_tags     = get_the_tags();
 zw_stage_open();
 ?>
 	<section class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 pt-5 sm:pt-12">
-		<nav class="hidden sm:flex items-center gap-2 text-xs text-white/55 font-medium mb-5" aria-label="Percorso">
-			<?php foreach ( zw_breadcrumb() as $zw_i => $zw_crumb ) : ?>
-				<?php echo $zw_i ? '<span aria-hidden="true">/</span>' : ''; ?>
-				<a href="<?php echo esc_url( $zw_crumb['url'] ); ?>" class="hover:text-white transition-colors"><?php echo esc_html( $zw_crumb['name'] ); ?></a>
-			<?php endforeach; ?>
-		</nav>
+		<?php get_template_part( 'template-parts/breadcrumb', null, array( 'class' => 'mb-5' ) ); ?>
 
 		<div class="flex flex-wrap items-center gap-2 mb-3 sm:mb-6">
 			<?php if ( zw_is_live( get_the_ID() ) ) : ?>

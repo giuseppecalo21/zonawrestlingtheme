@@ -34,6 +34,10 @@ function zw_option_defaults() {
 		// Google.
 		'google_news_url'  => 'https://news.google.com/publications/CAAqLQgKIidDQklTRndnTWFoTUtFWHB2Ym1GM2NtVnpkR3hwYm1jdWJtVjBLQUFQAQ?ceid=IT:it&oc=3',
 		'google_pref_url'  => 'https://www.google.com/preferences/source?q=zonawrestling.net',
+		// Autori che sono firme collettive, non persone (nome usato nell'indirizzo della pagina autore).
+		'team_authors'     => 'redazione-di-zona-wrestling',
+		// Logo per Google, leggibile su fondo bianco (ID dell'immagine; 0 = bollo nero del tema).
+		'schema_logo'      => 0,
 		'footer_tagline'   => 'Il punto di riferimento italiano sul wrestling professionistico dal 2004.',
 		'views_enabled'    => 1,
 		'youtube_api_key'  => '',
@@ -84,7 +88,8 @@ add_action( 'customize_register', function ( $wp_customize ) {
 				'social_telegram'  => 'Telegram',
 				'social_threads'   => 'Threads',
 				'google_news_url'  => 'Link "Seguici su Google News"',
-				'google_pref_url'  => 'Link "Aggiungi alle fonti preferite su Google"',
+				'google_pref_url'  => 'Link "Aggiungi ai preferiti su Google"',
+				'team_authors'     => 'Firme collettive: autori che Google deve leggere come redazione e non come persone (nome usato nell\'indirizzo della pagina autore, separati da virgola)',
 				'footer_tagline'   => 'Frase nel footer',
 			),
 		),
@@ -116,6 +121,14 @@ add_action( 'customize_register', function ( $wp_customize ) {
 			) );
 		}
 	}
+
+	$wp_customize->add_setting( 'zw_schema_logo', array( 'default' => 0, 'sanitize_callback' => 'absint' ) );
+	$wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'zw_schema_logo', array(
+		'label'       => 'Logo per Google',
+		'description' => 'Dev\'essere leggibile su fondo bianco, meglio se quadrato (almeno 112 × 112 pixel). Se non lo scegli, il tema usa il bollo nero di Zona Wrestling.',
+		'section'     => 'zw_sec_social',
+		'mime_type'   => 'image',
+	) ) );
 
 	$wp_customize->add_setting( 'zw_views_enabled', array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
 	$wp_customize->add_control( 'zw_views_enabled', array(

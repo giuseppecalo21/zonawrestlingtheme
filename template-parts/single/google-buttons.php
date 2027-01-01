@@ -1,13 +1,13 @@
 <?php
 /**
- * Due pulsanti discreti a fine articolo: Google News e fonti preferite.
+ * Due pulsanti discreti a fine articolo: Google News e preferiti di Google.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $zw_buttons = array_filter( array(
 	array( 'url' => zw_opt( 'google_news_url' ), 'html' => '<strong class="font-bold">Segui</strong> Zona Wrestling su <strong class="font-bold">Google News</strong>' ),
-	array( 'url' => zw_opt( 'google_pref_url' ), 'html' => '<strong class="font-bold">Aggiungi</strong> Zona Wrestling alle tue fonti preferite su <strong class="font-bold">Google</strong>' ),
+	array( 'url' => zw_opt( 'google_pref_url' ), 'html' => '<strong class="font-bold">Aggiungi</strong> Zona Wrestling ai tuoi preferiti su <strong class="font-bold">Google</strong>' ),
 ), function ( $button ) {
 	return ! empty( $button['url'] );
 } );

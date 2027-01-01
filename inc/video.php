@@ -213,6 +213,7 @@ add_action( 'zw_fetch_video_info', function ( $post_id ) {
 			$info['author']     = isset( $json['author_name'] ) ? sanitize_text_field( $json['author_name'] ) : '';
 			$info['author_url'] = isset( $json['author_url'] ) ? esc_url_raw( $json['author_url'] ) : '';
 			$info['duration']   = isset( $json['duration'] ) ? (int) $json['duration'] : 0;
+			$info['upload']     = isset( $json['upload_date'] ) ? substr( sanitize_text_field( $json['upload_date'] ), 0, 10 ) : '';
 		}
 	}
 	update_post_meta( $post_id, ZW_VIDEO_META, $info );
@@ -419,40 +420,3 @@ function zw_related_videos( $post, $count = 8 ) {
 	}
 	return $posts;
 }
-
-/* ---------------------------------------------------------------------------
- * Dati strutturati VideoObject.
- * ------------------------------------------------------------------------- */
-
-add_action( 'wp_head', function () {
-	if ( ! is_singular( 'post' ) || ! zw_is_video_post( get_queried_object() ) ) {
-		return;
-	}
-	$post  = get_queried_object();
-	$video = zw_video_from_raw( $post->post_content );
-	if ( ! $video ) {
-		return;
-	}
-	$info   = zw_video_info( $post->ID, $video );
-	$poster = zw_video_poster( $post, $video );
-	$text   = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( has_excerpt( $post ) ? $post->post_excerpt : $post->post_content ) ) ) );
-	$text   = trim( preg_replace( '#(?:https?:)?//\S+#', '', $text ) );
-	$data   = array(
-		'@context'     => 'https://schema.org',
-		'@type'        => 'VideoObject',
-		'name'         => wp_strip_all_tags( get_the_title( $post ) ),
-		'description'  => $text ? wp_trim_words( $text, 50, '…' ) : wp_strip_all_tags( get_the_title( $post ) ),
-		'uploadDate'   => get_the_date( 'c', $post ),
-		'thumbnailUrl' => $poster ? array( $poster ) : array(),
-		'embedUrl'     => zw_video_embed_url( $video, false ),
-		'publisher'    => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ),
-	);
-	if ( ! empty( $info['duration'] ) ) {
-		$data['duration'] = zw_video_duration_iso( $info['duration'] );
-	}
-	if ( 'file' === $video['provider'] ) {
-		$data['contentUrl'] = $video['src'];
-		unset( $data['embedUrl'] );
-	}
-	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
-}, 21 );

@@ -118,10 +118,13 @@ function zw_share_links( $post = null ) {
 	);
 }
 
-/** Percorso di navigazione: [ [ nome, url ] ]. */
-function zw_breadcrumb( $post = null ) {
-	$post  = get_post( $post );
+/**
+ * Percorso della pagina corrente, senza la pagina stessa: [ [ nome, url ] ].
+ * Lo usano la riga «Home / …» in cima alle pagine e i dati strutturati.
+ */
+function zw_breadcrumb() {
 	$trail = array( array( 'name' => 'Home', 'url' => home_url( '/' ) ) );
+	$post  = is_singular() ? get_queried_object() : null;
 	if ( $post && 'post' === $post->post_type ) {
 		$labels = zw_post_labels( $post );
 		if ( $labels['fed'] ) {
@@ -130,25 +133,49 @@ function zw_breadcrumb( $post = null ) {
 		if ( $labels['label'] ) {
 			$trail[] = array( 'name' => $labels['label'], 'url' => $labels['label_url'] );
 		}
-	} elseif ( $post && ZW_EVENT_TYPE === $post->post_type ) {
+	} elseif ( is_singular( ZW_EVENT_TYPE ) || is_tax( 'zw_federation' ) ) {
 		$trail[] = array( 'name' => 'Eventi', 'url' => get_post_type_archive_link( ZW_EVENT_TYPE ) );
+	} elseif ( is_page() ) {
+		foreach ( array_reverse( get_post_ancestors( $post ) ) as $id ) {
+			$trail[] = array( 'name' => get_the_title( $id ), 'url' => get_permalink( $id ) );
+		}
+	} elseif ( is_category() ) {
+		foreach ( array_reverse( get_ancestors( get_queried_object_id(), 'category', 'taxonomy' ) ) as $id ) {
+			$trail[] = array( 'name' => get_cat_name( $id ), 'url' => get_category_link( $id ) );
+		}
 	}
 	return $trail;
 }
 
-// Dati strutturati del percorso (prima li stampava Newspaper).
-add_action( 'wp_head', function () {
-	if ( ! is_singular( array( 'post', ZW_EVENT_TYPE ) ) || class_exists( 'WPSEO_Options' ) || defined( 'RANK_MATH_VERSION' ) ) {
-		return;
+/** La pagina corrente come ultima voce del percorso, oppure null (home, ricerca, date, 404). */
+function zw_breadcrumb_current() {
+	if ( is_front_page() ) {
+		return null;
 	}
-	$items = array();
-	$trail = zw_breadcrumb();
-	$trail[] = array( 'name' => html_entity_decode( wp_strip_all_tags( get_the_title() ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink() );
-	foreach ( $trail as $i => $crumb ) {
-		$items[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => html_entity_decode( $crumb['name'], ENT_QUOTES, 'UTF-8' ), 'item' => $crumb['url'] );
+	if ( is_singular( array( 'post', 'page', ZW_EVENT_TYPE ) ) ) {
+		return array( 'name' => get_the_title( get_queried_object_id() ), 'url' => get_permalink( get_queried_object_id() ) );
 	}
-	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
-}, 20 );
+	$url = zw_archive_url();
+	if ( ! $url ) {
+		return null;
+	}
+	$object = get_queried_object();
+	$name   = is_author() ? $object->display_name : ( $object instanceof WP_Term ? $object->name : 'Eventi' );
+	return array( 'name' => $name, 'url' => $url );
+}
+
+/** Indirizzo pulito (prima pagina) di categoria, tag, autore, calendario o federazione; '' per il resto. */
+function zw_archive_url() {
+	$url = '';
+	if ( is_category() || is_tag() || is_tax( 'zw_federation' ) ) {
+		$url = get_term_link( get_queried_object() );
+	} elseif ( is_author() ) {
+		$url = get_author_posts_url( get_queried_object_id() );
+	} elseif ( is_post_type_archive( ZW_EVENT_TYPE ) ) {
+		$url = get_post_type_archive_link( ZW_EVENT_TYPE );
+	}
+	return is_string( $url ) ? $url : '';
+}
 
 /**
  * File audio di un episodio del podcast: allegato "enclosure", blocco audio

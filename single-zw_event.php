@@ -30,12 +30,7 @@ $zw_status_label = array(
 zw_stage_open();
 ?>
 	<section class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 pt-5 sm:pt-12">
-		<nav class="hidden sm:flex items-center gap-2 text-xs text-white/55 font-medium mb-5" aria-label="Percorso">
-			<?php foreach ( zw_breadcrumb() as $zw_i => $zw_crumb ) : ?>
-				<?php echo $zw_i ? '<span aria-hidden="true">/</span>' : ''; ?>
-				<a href="<?php echo esc_url( $zw_crumb['url'] ); ?>" class="hover:text-white transition-colors"><?php echo esc_html( $zw_crumb['name'] ); ?></a>
-			<?php endforeach; ?>
-		</nav>
+		<?php get_template_part( 'template-parts/breadcrumb', null, array( 'class' => 'mb-5' ) ); ?>
 
 		<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
 			<div class="lg:col-span-7 lg:pb-24">
