@@ -12,8 +12,8 @@ Leggi anche `README.md` (compatibilità con Newspaper, checklist del passaggio) 
 
 ## Stato (1° gennaio 2027)
 
-- Versione **1.3.0** sullo staging (commit in `deployed.ref`, branch `claude/ecstatic-wright-2h7vso`), con dentro anche il lavoro su eventi e plugin (`claude/ecstatic-babbage-wellkl`). Nessuno dei due è ancora nel branch principale.
-- Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). I vecchi branch `claude/...` sono superati, tranne quelli citati qui sopra.
+- Tema **1.4.0** e ZW Statistiche **1.0.0** sullo staging. Il branch principale contiene tutto: tema, eventi, dati strutturati, statistiche, WWE Shop.
+- Branch principale su GitHub: `claude/compassionate-goldberg-e71zvm` (non esiste `main`). Gli altri branch `claude/...` e `ccr-...` sono già compresi.
 - **Prima di iniziare**: fai il merge del branch principale nel branch della sessione. **Prima di caricare sullo staging**: controlla con `GET https://test.giuseppe.rocks/zonawrestling/wp-json/zw-deploy/v1/theme` quale commit c'è (`deployed.ref`) e assicurati che il tuo branch lo contenga, per non sovrascrivere lavoro più recente.
 - A fine lavoro: commit, push del branch della sessione e, se Giuseppe lo chiede, avanzamento (fast-forward, mai forzato) del branch principale.
 
@@ -86,15 +86,28 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
   - copertina al posto degli iframe di YouTube nel testo;
   - pulizia dei transient.
 
-## Plugin ZW Statistiche (prototipo, 30 dicembre 2026)
+## Ricerca e contatore delle letture (1° gennaio 2027)
 
-- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione l'idea è partire dal 1° gennaio 2027.
+- **Ricerca**: `inc/find-core.php` (motore), `inc/find.php` (indice, pagina `?s=`, rotte), `fast.php` (risposte veloci senza caricare tutto WordPress), finestra in `footer.php` + `assets/js/main.js`. L'indice sta in due tabelle (`zw_find`, `zw_find_cards`), si costruisce da solo con il cron dopo l'attivazione e si aggiorna a ogni modifica. Finché non è completo, la pagina dei risultati usa la ricerca di WordPress. Stato e ricostruzione: `zw/v1/find/index` (amministratori).
+- In locale, con 108.000 articoli: 7-120 ms contro i 2 secondi della ricerca di prima. Cerca nei **titoli**, non nei testi; i refusi si correggono solo quando non c'è nessun risultato.
+- **Contatore**: `POST fast.php?v=ID`, riserva `zw/v1/view/ID`. Non conta i bot dichiarati né le richieste da altri siti.
+- Se il server blocca `fast.php`, ricerca e contatore passano da soli alle rotte REST (provato).
+- Prova con gli indirizzi senza `/tag/` e `/category/`: pagine, canonical, pagine numerate e statistiche a posto. Provato con un'imitazione, non con il plugin vero di Giuseppe.
+
+## Ritorno a Newspaper
+
+`dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale con un finto Newspaper.
+
+## Plugin ZW Statistiche (1.0.0, requisito del lancio)
+
+- `plugins/zw-stats/` (leggi il suo README), escluso dallo zip del tema. Attivo solo sullo staging, conta dal 1° ottobre 2026; in produzione la data va decisa da Giuseppe: partendo dal 1° gennaio 2027, al lancio non uscirebbe nessuna scheda (servono almeno 3 match).
 - Report di prova copiati con `dev/import-results.py`. Zip: `dist/zw-stats.zip` (`./dev/build-zip.sh`), si carica con `zw-deploy/v1/plugin?slug=zw-stats&activate=1`.
 - Deciso: Worlds Collide, John Cena Classic e Saturday Night's Main Event contano come match televisivi. In produzione mancano i loro articoli in Risultati (sullo staging li crea `dev/add-specials.py`) e il John Cena Classic non è in calendario.
 - I risultati li scrive l'attività programmata "Risultati automatici" (quattro giri al giorno, fonte Fightful); PLE e speciali del main roster WWE li scrive Giuseppe. Il 30.12.2026 il prompt dell'attività è stato aggiornato con le regole sull'elenco dei match; le stesse, per gli articoli scritti a parte, sono in `plugins/zw-stats/PROMPT-RISULTATI.md`.
 - Prova a vuoto del prompt (30.12.2026, tre show): 24 match su 24 corretti; Fightful non riportava il main event dell'11.11, quindi ora per gli show settimanali WWE/AEW e i PPV di NXT e AEW è obbligatoria una seconda fonte. Attenzione: `fire_trigger` con un testo aggiunto esegue PRIMA un giro normale (che può pubblicare) e POI legge il testo.
 - Avvisi via email attivi sullo staging (indirizzo nelle impostazioni del plugin, mai nel codice); prova immediata con `POST zw-stats/v1/mail`. In produzione l'indirizzo va reimpostato.
 - Deciso: il plugin non svuota la cache; i numeri si aggiornano quando scade la copia della pagina (il box riporta la data dei dati).
+- **Da sistemare in produzione prima del lancio** (articoli di Giuseppe, non toccarli senza chiedere): confermare Collision 06/10 (da registrazioni) e Dynamite 04/11 (solo i due Blood & Guts); decidere l'esito di MFT–Bakusai a SmackDown 13/11, su cui le fonti non concordano; scrivere i componenti di Fatal Influence a Survivor Series 28/11 (Jacy Jayne, Fallon Henley, Lainey Reid secondo WWE.com) e di Dangerous New Level a Dynamite 16/12 (Swerve Strickland, Kofi, Austin Creed); controllare il report di Dynamite della settimana del 30/12. Sullo staging sono risolti tutti tranne MFT–Bakusai e l'ultimo Dynamite.
 - Da completare in produzione: risultati di Dynamite dell'11.11.2026 e di Collision Grand Slam France (match mancanti elencati in `dev/complete-results.py`).
 
 ## Aperto
@@ -104,6 +117,8 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
   - Prima di pubblicare, due frasi da correggere: «ogni articolo viene ideato, scritto e pubblicato da una persona» (alcune notizie escono in automatico: «di norma gli articoli vengono…») e «giornalisti professionisti» al plurale (da rivedere con lui).
   - Da completare: quando si usa la firma «Redazione di Zona Wrestling»; la data in fondo ai Criteri.
   - Dopo la pubblicazione, nel tema: link ai Criteri nel footer; `publishingPrinciples` e `correctionsPolicy` in `inc/schema.php`.
+- **Al lancio, da non dimenticare**: favicon (Personalizza → Identità del sito → Icona del sito, quadrata, almeno 512 px: oggi la stampa Newspaper e con il tema nuovo sparirebbe); backup con il database chiesto all'hosting; `fast.php` raggiungibile; indice della ricerca completo; pagine vecchie da rivedere (Privacy del 2020, Pubblicità che cita Publy, The Feed, AMP); tag doppi con refusi («Seth Rolins», «Roman Reings»).
+- **Non ci riguardano** (Giuseppe, 1/1/2027): banner e consenso li seguono i concessionari; gli indirizzi senza base li gestisce un suo plugin.
 - **Al lancio, per i dati strutturati**: pagina «Chi siamo» con il 2004; un tag, un'analisi, un video, un evento e un autore nel Test dei risultati avanzati di Google; chiave YouTube in Personalizza (senza, alcuni video possono restare senza dati); Search Console nelle settimane dopo.
 - Da correggere in produzione: la descrizione del tag Vince McMahon lo dà ancora presidente e CEO della WWE; `wwe-summerslam-2026-night-2` non ha la data.
 - Da chiedere a Giuseppe: bollo del logo in alta definizione (oggi 152 px).

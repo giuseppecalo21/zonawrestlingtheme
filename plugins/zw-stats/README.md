@@ -1,4 +1,4 @@
-# ZW Statistiche
+# ZW Statistiche 1.0.0
 
 Plugin separato dal tema. Legge i report della categoria **Risultati**, conta i match di WWE e AEW e mostra:
 
@@ -20,7 +20,10 @@ Nessuna AI: regole fisse per leggere le righe, modelli fissi per le frasi.
 - Manca il report di una puntata settimanale (due giorni di margine): i dati di quella federazione si fermano al giorno prima. Dopo 21 giorni il box sparisce.
 - Un evento WWE o AEW è in calendario (`_zw_event_date`) ma dopo due giorni non ci sono i risultati: come per le puntate, i dati si fermano al giorno prima. Il confronto usa data e nome.
 - Risultati scritti dalle registrazioni ("spoiler"): i dati si fermano finché qualcuno conferma che l'elenco è completo.
+- La stessa persona risulta scritta in due modi (es. «Ricky Saints» e «Ricky Saint»): si fermano i due nomi finché non si dice se sono la stessa persona.
 - Meno di 3 match (modificabile).
+
+Solo avviso, senza fermare nulla: un report con meno della metà dei match abituali di quello show. Quando un gruppo è citato senza componenti e i due lati hanno lo stesso numero di persone, il plugin propone i nomi già visti: la proposta va sempre confermata a mano.
 
 Collision non è attesa nelle settimane dei pay-per-view AEW: al suo posto c'è il pre-show Tailgate Brawl, già nei risultati del pay-per-view (conferma di Giuseppe).
 
@@ -39,9 +42,10 @@ Si risolve da **Strumenti → Statistiche ZW**: riscrivere la riga (solo per il 
 ## Prove
 
 ```bash
+php plugins/zw-stats/tests/parser.php   # prove di lettura, da lanciare a ogni modifica di inc/parser.php
 php plugins/zw-stats/tests/report.php articoli.json   # righe da controllare
 ALL=1 php plugins/zw-stats/tests/report.php articoli.json   # tutte le letture
 WHO="Penta" php plugins/zw-stats/tests/report.php articoli.json   # i match di un wrestler
 ```
 
-API (solo amministratori): `GET zw-stats/v1/status`, `GET zw-stats/v1/wrestler?name=…`, `POST zw-stats/v1/do/{rebuild,options,fix,unfix,noair,air}`.
+API (solo amministratori): `GET zw-stats/v1/status`, `GET zw-stats/v1/wrestler?name=…`, `POST zw-stats/v1/do/{rebuild,options,fix,unfix,noair,air,same,notsame}`.

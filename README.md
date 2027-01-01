@@ -12,6 +12,10 @@ Tema WordPress di [ZonaWrestling.net](https://zonawrestling.net/). Tema classico
 6. **Aspetto → Widget**: WordPress può spostare da solo i vecchi widget di Newspaper nelle due aree del tema («Sidebar articolo» e «Sidebar home»). Lascia solo quelli che servono (per esempio i banner).
 7. **Aspetto → Stories in home**: crea un blocco per ogni cerchio delle stories (categoria, nome, immagine, eventuale periodo di visibilità) e mettili nell'ordine voluto. L'immagine può essere un logo PNG trasparente (resta intero) o una foto piena (ritagliata nel cerchio); il testo alternativo è sempre il nome della categoria. Gli stessi blocchi diventano i filtri di "Ultime notizie" e i link del footer. Finché non crei blocchi, si usano gli slug indicati in Personalizza e il logo caricato in **Articoli → Categorie**.
 
+8. **Ricerca**: dopo l'attivazione l'indice si costruisce da solo in pochi minuti. Non serve fare nulla.
+9. **Icona del sito**: caricala in Aspetto → Personalizza → Identità del sito (quadrata, almeno 512 px).
+10. **Per tornare a Newspaper**: `dev/ritorno/RITORNO.md`. Da leggere prima del lancio.
+
 ## Cosa resta compatibile
 
 | Funzione | Come |
@@ -59,5 +63,6 @@ npm run build
 - `single.php` + `template-parts/single/` — articolo (blocco evento, autore, pulsanti Google)
 - `single-zw_event.php`, `archive-zw_event.php` — eventi
 - `archive.php`, `search.php`, `index.php`, `page.php`, `404.php`
-- `inc/` — logica: impostazioni, valutazioni, eventi, stories, più lette, feed, SEO e dati strutturati
+- `fast.php` — risposte veloci per ricerca e contatore delle letture
+- `inc/` — logica: ricerca, impostazioni, valutazioni, eventi, stories, più lette, feed, SEO e dati strutturati
 - `assets/fonts/` — font del tema (Sofia Sans, Sofia Sans Condensed, Chivo; licenza SIL OFL), niente Google Fonts
