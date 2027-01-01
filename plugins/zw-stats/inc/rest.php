@@ -38,9 +38,21 @@ function zw_stats_do( $action, $args ) {
 			break;
 		case 'noair': // Puntata non andata in onda.
 			$list = (array) get_option( 'zw_stats_noair', array() );
-			if ( preg_match( '/^(?:[A-Za-z]+\|\d{4}-W\d{2}|(?:taped|event)\|\d+)$/', (string) $args['week'] ) ) {
+			if ( preg_match( '/^(?:[A-Za-z]+\|\d{4}-W\d{2}|(?:taped|event|few)\|\d+|name\|[\p{L}\p{N} ]+~[\p{L}\p{N} ]+)$/u', (string) $args['week'] ) ) {
 				$list[] = $args['week'];
 				update_option( 'zw_stats_noair', array_values( array_unique( $list ) ), false );
+			}
+			break;
+		case 'same': // Due modi di scrivere lo stesso nome: il primo vale come il secondo.
+		case 'notsame':
+			$names = (array) get_option( 'zw_stats_aliases', array() );
+			if ( preg_match( '/^([\p{L}\p{N} ]+)~([\p{L}\p{N} ]+)$/u', (string) $args['pair'], $m ) && $m[1] !== $m[2] ) {
+				if ( 'same' === $action ) {
+					$names[ $m[1] ] = isset( $names[ $m[2] ] ) ? $names[ $m[2] ] : $m[2];
+				} else {
+					unset( $names[ $m[1] ] );
+				}
+				update_option( 'zw_stats_aliases', $names, false );
 			}
 			break;
 		case 'air':

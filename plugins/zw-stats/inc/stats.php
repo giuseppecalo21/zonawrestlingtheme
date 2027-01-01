@@ -36,8 +36,27 @@ function zw_stats_refresh_health() {
 	$dup      = array();
 	$ppv      = array(); // Settimane con un pay-per-view AEW.
 	$taped    = array();
+	$lines    = array(); // Match per report: uno show con pochissimi match può essere incompleto.
+	$count    = array();
+	$together = array();
+	_prime_post_caches( array_unique( array_map( 'intval', array_column( $rows, 'post_id' ) ) ), false, false );
 
 	foreach ( $rows as $r ) {
+		if ( 'tv' === $r->show_type && in_array( $r->status, array( 'ok', 'battle', 'review' ), true ) ) {
+			$lines[ $r->show_name ][ $r->post_id ] = isset( $lines[ $r->show_name ][ $r->post_id ] ) ? $lines[ $r->show_name ][ $r->post_id ] + 1 : 1;
+		}
+		if ( 'ok' === $r->status ) {
+			$all = array();
+			foreach ( (array) json_decode( $r->sides, true ) as $side ) {
+				$all = array_merge( $all, array_map( 'strval', array_keys( (array) $side['people'] ) ) );
+			}
+			foreach ( $all as $a ) {
+				$count[ $a ] = isset( $count[ $a ] ) ? $count[ $a ] + 1 : 1;
+				foreach ( $all as $b ) {
+					$together[ "$a~$b" ] = 1;
+				}
+			}
+		}
 		$weeks[ $r->show_name . '|' . gmdate( 'o-\WW', strtotime( $r->show_date ) ) ] = 1;
 		$last[ $r->fed ] = max( isset( $last[ $r->fed ] ) ? $last[ $r->fed ] : '', $r->show_date );
 
@@ -84,7 +103,38 @@ function zw_stats_refresh_health() {
 				'line'  => $r->line_id,
 				'raw'   => $r->raw,
 				'text'  => $unknown && 'ok' === $r->status ? 'Nome non riconosciuto o gruppo citato senza componenti: ' . implode( ', ', $unknown ) : $r->why,
+				'hint'  => $unknown && 'ok' === $r->status ? zw_stats_hint( $r->raw, $unknown, $factions, $ctx ) : '',
 			);
+		}
+	}
+
+	// Forse la stessa persona scritta in due modi: i due box si fermano finché qualcuno non decide.
+	foreach ( zw_stats_similar( $count, $together ) as $pair ) {
+		$id = 'name|' . $pair[0] . '~' . $pair[1];
+		if ( in_array( $id, $noair, true ) ) {
+			continue;
+		}
+		$at = $wpdb->get_row( $wpdb->prepare( 'SELECT m.post_id, m.fed, m.show_date, m.raw, p.name FROM ' . zw_stats_table( 'people' ) . ' p JOIN ' . zw_stats_table( 'matches' ) . ' m ON m.id = p.match_id WHERE p.wkey = %s ORDER BY m.show_date DESC LIMIT 1', $pair[0] ) ); // phpcs:ignore
+		if ( ! $at ) {
+			continue;
+		}
+		$other                = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT name FROM ' . zw_stats_table( 'people' ) . ' WHERE wkey = %s LIMIT 1', $pair[1] ) ); // phpcs:ignore
+		$blocked[ $pair[0] ]  = $at->name;
+		$blocked[ $pair[1] ]  = $other;
+		$alerts[]             = array( 'type' => 'name', 'post' => (int) $at->post_id, 'fed' => $at->fed, 'date' => $at->show_date, 'week' => $id, 'pair' => $pair[0] . '~' . $pair[1], 'raw' => $at->raw, 'text' => '«' . $at->name . '» e «' . $other . '» sono la stessa persona?' );
+	}
+
+	// Meno della metà dei match abituali di quello show: si segnala soltanto, i dati non si fermano.
+	foreach ( $lines as $show => $list ) {
+		$sorted = array_values( $list );
+		sort( $sorted );
+		$usual = $sorted[ (int) floor( count( $sorted ) / 2 ) ];
+		foreach ( count( $list ) >= 5 ? $list : array() as $post_id => $n ) {
+			$id = 'few|' . $post_id;
+			if ( $n * 2 < $usual && ! in_array( $id, $noair, true ) ) {
+				$date     = get_post_field( 'post_date', $post_id );
+				$alerts[] = array( 'type' => 'few', 'post' => (int) $post_id, 'fed' => '', 'date' => substr( $date, 0, 10 ), 'week' => $id, 'text' => $show . ': ' . ( 1 === $n ? 'un solo match' : 'solo ' . $n . ' match' ) . ', di solito sono ' . $usual . '. Il report è completo?' );
+			}
 		}
 	}
 
@@ -157,7 +207,25 @@ function zw_stats_refresh_health() {
 	} );
 	$health = array( 'alerts' => $alerts, 'until' => $until, 'blocked' => $blocked, 'duplicates' => array_keys( $dup ), 'events' => post_type_exists( 'zw_event' ) ? $checked : -1, 'checked' => wp_date( 'Y-m-d H:i' ) );
 	update_option( 'zw_stats_health', $health, false );
+	do_action( 'zw_stats_refreshed' ); // Il tema aggiorna i numeri mostrati nella ricerca.
 	return $health;
+}
+
+/** Riga proposta: il gruppo con i componenti visti negli altri report. Vale solo dopo la conferma di una persona. */
+function zw_stats_hint( $raw, $unknown, $factions, $ctx ) {
+	$text = $raw;
+	foreach ( $unknown as $u ) {
+		$k = preg_replace( '/^la /', '', zw_stats_key( $u ) );
+		if ( empty( $factions[ $k ]['members'] ) || count( $factions[ $k ]['members'] ) < 2 || false === strpos( $text, $u ) ) {
+			return '';
+		}
+		$who  = array_values( $factions[ $k ]['members'] );
+		$last = array_pop( $who );
+		$text = substr_replace( $text, $u . ' (' . implode( ', ', $who ) . ' e ' . $last . ')', strpos( $text, $u ), strlen( $u ) );
+	}
+	$p = zw_stats_parse_line( $text, $ctx );
+	// Lati di grandezza diversa: i componenti noti non bastano (o sono troppi), quindi nessuna proposta.
+	return 'ok' === $p['status'] && ! $p['unknown'] && 2 === count( $p['sides'] ) && count( $p['sides'][0]['people'] ) === count( $p['sides'][1]['people'] ) ? $text : '';
 }
 
 function zw_stats_health() {
@@ -198,7 +266,7 @@ function zw_stats_day( $ymd, $year = true ) {
 
 function zw_stats_resolve_key( $name ) {
 	$key = zw_stats_key( $name );
-	$al  = zw_stats_default_aliases();
+	$al  = zw_stats_aliases();
 	return isset( $al[ $key ] ) ? $al[ $key ] : $key;
 }
 

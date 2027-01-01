@@ -65,14 +65,22 @@ function zw_stats_install() {
 
 // Aggiornando il plugin da zip l'attivazione non riparte: le tabelle si controllano qui.
 add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'zw_stats_daily' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'zw_stats_daily' );
+	}
 	if ( ZW_STATS_VERSION !== get_option( 'zw_stats_db' ) ) {
 		zw_stats_install();
 	}
 }, 5 );
 
+/** Varianti dei nomi: quelle del plugin più quelle confermate in bacheca. */
+function zw_stats_aliases() {
+	return (array) get_option( 'zw_stats_aliases', array() ) + zw_stats_default_aliases();
+}
+
 function zw_stats_context() {
 	return array(
-		'aliases'  => zw_stats_default_aliases(),
+		'aliases'  => zw_stats_aliases(),
 		'teams'    => zw_stats_default_teams(),
 		'factions' => (array) get_option( 'zw_stats_factions', array() ),
 	);
@@ -115,9 +123,9 @@ function zw_stats_index_post( $post, $learn = true ) {
 	if ( ! $post ) {
 		return 0;
 	}
-	zw_stats_forget( $post->ID );
 	$show = zw_stats_post_show( $post );
 	if ( ! $show ) {
+		zw_stats_forget( $post->ID );
 		return 0;
 	}
 
@@ -139,6 +147,9 @@ function zw_stats_index_post( $post, $learn = true ) {
 	if ( ! $lines ) {
 		$lines = array( array( 'id' => md5( 'post' . $post->ID ), 'status' => 'nolist', 'outcome' => '', 'how' => '', 'label' => '', 'raw' => '', 'why' => 'Nel report non c’è un elenco puntato con i risultati', 'sides' => array(), 'unknown' => array() ) );
 	}
+	// Tutto o niente: chi apre una pagina mentre il report viene riletto non vede mai dati a metà.
+	$wpdb->query( 'START TRANSACTION' );
+	zw_stats_forget( $post->ID );
 	foreach ( $lines as $n => $l ) {
 		$wpdb->insert( zw_stats_table( 'matches' ), $base + array(
 			'line_no'       => $n,
@@ -170,6 +181,7 @@ function zw_stats_index_post( $post, $learn = true ) {
 			}
 		}
 	}
+	$wpdb->query( 'COMMIT' );
 	return count( $lines );
 }
 
@@ -248,9 +260,11 @@ add_action( 'wp_after_insert_post', function ( $post_id, $post ) {
 	}
 }, 20, 2 );
 
-add_action( 'deleted_post', function ( $post_id ) {
-	zw_stats_forget( $post_id );
-} );
+add_action( 'deleted_post', function ( $post_id, $post = null ) {
+	if ( ! $post || 'post' === $post->post_type ) {
+		zw_stats_forget( $post_id );
+	}
+}, 10, 2 );
 
 // Ogni notte rilegge tutto: corregge da solo ciò che dipende da report arrivati dopo.
 add_action( 'zw_stats_daily', function () {

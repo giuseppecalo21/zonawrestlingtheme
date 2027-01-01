@@ -259,6 +259,22 @@ a.nf-shadow-light:hover, article.nf-shadow-light:hover { box-shadow: 0 22px 46px
 .zw-yt-play { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; border-radius: 14px; background: #d7182a; box-shadow: 0 10px 28px -4px rgba(215, 24, 42, 0.6); }
 .zw-yt-play::after { content: ""; position: absolute; left: 28px; top: 14px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
 
+/* Ricerca */
+.zw-find-bar { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); position: relative; }
+.zw-find-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #d7182a, #ff3b4e 45%, transparent); transform: scaleX(0.18); transform-origin: left; opacity: 0.9; transition: transform 0.5s var(--ease-netflix); }
+.zw-find-bar:focus-within::after { transform: scaleX(1); }
+.zw-find.is-busy .zw-find-bar::after { animation: zwFindBusy 0.9s ease-in-out infinite alternate; }
+@keyframes zwFindBusy { from { transform: scaleX(0.25); } to { transform: scaleX(1); } }
+.zw-find-bar input::-webkit-search-cancel-button { filter: invert(1) grayscale(1); opacity: 0.6; cursor: pointer; }
+.zw-find-list { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.zw-find-list [role="option"] { scroll-margin: 12px; }
+.zw-find-list [role="option"].is-on { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 2px #ff3b4e; }
+.zw-find-list a:focus-visible, .zw-find-list button:focus-visible { outline: 2px solid #ff3b4e; outline-offset: 2px; }
+.zw-find-list mark, .zw-results mark { background: none; color: #ff7a87; }
+.zw-find-in { animation: zwFindIn 0.28s var(--ease-netflix) both; }
+@keyframes zwFindIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.zw-kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.12); color: #fff; font: 700 10px/16px 'Sofia Sans', sans-serif; text-align: center; }
+
 /* Numeri "Più lette" */
 .zw-rank {
   font-family: 'Sofia Sans Condensed', sans-serif;

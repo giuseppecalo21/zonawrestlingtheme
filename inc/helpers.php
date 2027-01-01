@@ -355,7 +355,7 @@ function zw_section_title( $title, $args = array() ) {
 		esc_attr( $args['size'] ),
 		$args['dark'] ? 'text-white' : 'text-zw-ink',
 		esc_html( $title ),
-		$args['link'] ? sprintf( '<a href="%s" class="px-3 py-1 rounded-full bg-zw-red/10 hover:bg-zw-red text-zw-red hover:text-white font-sofia font-bold text-xs transition-colors shrink-0">%s</a>', esc_url( $args['link'] ), esc_html( $args['link_label'] ) ) : ''
+		$args['link'] ? sprintf( '<a href="%s" class="px-3 py-1 rounded-full bg-zw-red/10 hover:bg-zw-red text-zw-redDark hover:text-white font-sofia font-bold text-xs transition-colors shrink-0">%s</a>', esc_url( $args['link'] ), esc_html( $args['link_label'] ) ) : ''
 	);
 }
 

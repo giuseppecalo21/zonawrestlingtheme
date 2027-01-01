@@ -40,6 +40,8 @@ function zw_stats_default_aliases() {
 		'stacks'       => 'channing lorenzo',
 		'adam page'    => 'hangman adam page',
 		'beast mortons' => 'beast mortos',
+		'hangman page' => 'hangman adam page',
+		'speedball mike bailey' => 'mike bailey',
 	);
 }
 
@@ -118,7 +120,10 @@ function zw_stats_side( $s, $ctx ) {
 		$name = zw_stats_name( $name );
 		$key  = zw_stats_key( $name );
 		$key  = isset( $ctx['aliases'][ $key ] ) ? $ctx['aliases'][ $key ] : $key;
-		if ( '' !== $key ) {
+		// In un nome le minuscole sono solo particelle ("El Hijo de Dr. Wagner Jr."): altro testo vuol dire che la riga è stata tagliata male.
+		if ( preg_match( '/(?<![\p{L}-])(?!(?:de|del|della|di|da|la|las|los|el|y|van|von|der|dos|du|of|the|and)(?!\p{L}))\p{Ll}[\p{L}]*/u', preg_replace( "/['’]\p{L}+/u", '', $name ) ) ) {
+			$out['unknown'][] = $name;
+		} elseif ( '' !== $key ) {
 			$out['people'][ $key ] = $name;
 		}
 	};
@@ -200,6 +205,7 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$r['status'] = 'void';
 		return $r;
 	}
+	$s    = preg_replace( '/(?<=\p{L}),s?\s+(?=\p{L})/u', ', ', $s ); // Refuso "Kevin Owens,s Trick Williams".
 	$open = substr_count( $s, '(' ) - substr_count( $s, ')' );
 	$s   .= $open > 0 ? str_repeat( ')', $open ) : '';
 	// Solo la prima frase (i punti di "Jr.", "Dr." o "E.K." non chiudono una frase).
@@ -248,7 +254,16 @@ function zw_stats_parse_line( $raw, $ctx ) {
 	};
 
 	$mask = zw_stats_mask( $s );
-	$verb = '/\s+(?:batte|battono|sconfigge|sconfiggono|supera|superano|ha battuto|hanno battuto|ha sconfitto|hanno sconfitto)\s+/u';
+	$verb = '/\s+(?:batte|battono|sconfigge|sconfiggono|supera|superano|ha battuto|hanno battuto|ha sconfitto|hanno sconfitto|(?:ha|hanno) la meglio (?:su|sul|sui|sugli|sulla|sulle)|si impon(?:e|gono) (?:su|sul|sui|sugli|sulla|sulle))\s+/u';
+	// "X perde contro Y": stessa riga, a lati invertiti.
+	if ( preg_match( '/^(.*?)\s+(?:perde|perdono)\s+contro\s+(.+)$/u', $mask, $lost, PREG_OFFSET_CAPTURE ) && ! preg_match( $verb, $mask ) ) {
+		$first = $label( substr( $s, 0, $lost[1][1] + strlen( $lost[1][0] ) ) );
+		$then  = substr( $s, $lost[2][1] );
+		if ( ! preg_match( '/,|\s(?:per|in|dopo|nel)\s/u', zw_stats_mask( $then ) ) ) { // Con altro testo in coda non si rischia.
+			$s    = ( $r['label'] ? $r['label'] . ': ' : '' ) . $then . ' batte ' . $first;
+			$mask = zw_stats_mask( $s );
+		}
+	}
 	if ( preg_match_all( $verb, $mask, $m, PREG_OFFSET_CAPTURE ) ) {
 		if ( count( $m[0] ) > 1 ) {
 			$r['why'] = 'Più di un esito nella stessa riga';
@@ -257,13 +272,13 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$at = $m[0][0][1];
 		$a  = $label( substr( $s, 0, $at ) );
 		$b  = substr( $s, $at + strlen( $m[0][0][0] ) );
-		if ( preg_match( '/\bper\s+(squalifica|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio)/iu', zw_stats_mask( $b ), $how ) ) {
-			$r['how'] = mb_strtolower( $how[1] );
+		if ( preg_match( '/\b(?:per|via|tramite)\s+(squalifica|DQ|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio)\b/iu', zw_stats_mask( $b ), $how ) ) {
+			$r['how'] = str_replace( array( 'dq', 'ko' ), array( 'squalifica', 'KO' ), mb_strtolower( $how[1] ) );
 		}
 		$full = $b;
 		$b    = zw_stats_cut( $b, array(
 			'/,?\s+e\s+(?:mantien|manteng|conquist|divent|vinc|resta|si prend|riconquist)/u',
-			'/,?\s+per\s+(?:squalifica|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|decisione|il titolo)/iu',
+			'/,?\s+(?:per|via|tramite)\s+(?:squalifica|DQ\b|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|decisione|il titolo)/iu',
 			'/,\s+(?:(?!\s(?:e|ed)\s)[^,])+\s+(?:mantien|manteng|unic[oa] sopravvissut)/u',
 			'/,\s+(?:vinc|conquist|mantien|manteng|elimin|poi)/u',
 			'/\s+nel main event/u', '/\s+\d+\s?-\s?\d+/u', '/\s+(?:in|dopo)\s+(?:\d|un)/u', '/\s+[—–-]\s+/u', '/,?\s+e\s+(?:lo|la|li|le|si|ne)\s+\p{Ll}/u',
@@ -276,7 +291,7 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$tail  = preg_replace( '/\([^()]*\)|\baccompagnat[oaie] da\b.*?(?=,|\se\s(?:mant|conq)|$)/u', ' ', substr( $full, strlen( $b ) ) );
 		preg_match_all( '/(?<!\p{L})\p{Lu}[\p{L}’\'-]+/u', $tail, $caps );
 		foreach ( $caps[0] as $word ) {
-			if ( false === strpos( $known, ' ' . zw_stats_key( $word ) . ' ' ) && ! preg_match( '/^(?:Cup|Dusty|Crown|Jewel|Championship|Title|Money|Bank|WWE|AEW|NXT|KO|Match|League)$/u', $word ) ) {
+			if ( false === strpos( $known, ' ' . zw_stats_key( $word ) . ' ' ) && ! preg_match( '/^(?:Cup|Dusty|Crown|Jewel|Championship|Title|Money|Bank|WWE|AEW|NXT|KO|DQ|Match|League|Fatal|Way|Triple|Threat|Singles|Steel|Cage|Ladder|Tables?|Chairs|Street|Fight|Deathmatch|No|Disqualification|Holds|Barred|Last|Man|Woman|Standing|Submission|Falls|Count|Anywhere|Tag|Team)$/u', $word ) ) {
 				$r['why'] = 'Possibile nome non letto: ' . $word;
 				return $r;
 			}
@@ -303,7 +318,11 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$r['label']  = $s;
 		return $r;
 	}
-	if ( preg_match( '/\s(?:contro|vs\.?)\s/iu', $mask ) && ! preg_match( '/interrott|intervent/iu', $s ) ) {
+	if ( preg_match( '/interrott|intervent/iu', $s ) ) {
+		$r['why'] = 'Match interrotto: il report non dice se è finito per squalifica o senza vincitore';
+		return $r;
+	}
+	if ( preg_match( '/\s(?:contro|vs\.?)\s/iu', $mask ) ) {
 		$r['status'] = 'card';
 		$r['why']    = 'Match senza esito';
 		return $r;
@@ -425,4 +444,33 @@ function zw_stats_intro_date( $html, $published ) {
 		}
 	}
 	return '';
+}
+
+/**
+ * Nomi che potrebbero essere la stessa persona scritta in due modi ("Will Ospreay" / "Will Ospraey", "Stratton" / "Tiffany Stratton").
+ *
+ * @param array $count    [ chiave => numero di match ].
+ * @param array $together [ "a~b" => 1 ] coppie viste nello stesso match: sono per forza persone diverse.
+ * @return array [ [ chiave rara, chiave frequente ], ... ]
+ */
+function zw_stats_similar( $count, $together ) {
+	$out  = array();
+	$keys = array_map( 'strval', array_keys( $count ) );
+	foreach ( $keys as $a ) {
+		if ( $count[ $a ] > 2 ) {
+			continue; // Un errore di battitura capita una volta o due.
+		}
+		foreach ( $keys as $b ) {
+			if ( $a === $b || $count[ $b ] < $count[ $a ] || ( $count[ $b ] === $count[ $a ] && $a > $b ) || isset( $together[ "$a~$b" ] ) || isset( $together[ "$b~$a" ] ) ) {
+				continue;
+			}
+			$min   = min( strlen( $a ), strlen( $b ) );
+			$typo  = $min >= 5 && abs( strlen( $a ) - strlen( $b ) ) <= 2 && levenshtein( $a, $b ) <= ( $min >= 9 ? 2 : 1 );
+			$short = $min >= 4 && false === strpos( $a, ' ' ) && false !== strpos( " $b ", " $a " );
+			if ( $typo || $short ) {
+				$out[] = array( $a, $b );
+			}
+		}
+	}
+	return $out;
 }

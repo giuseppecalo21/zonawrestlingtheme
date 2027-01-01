@@ -29,7 +29,7 @@ zw_fragment( 'home_gallery', 10 * MINUTE_IN_SECONDS, function () {
 					<p class="text-xs text-zw-muted mt-0.5">Le notizie da guardare, foto dopo foto</p>
 				</div>
 			</div>
-			<a href="<?php echo esc_url( zw_cat_url( 'cat_gallery' ) ); ?>" class="px-4 py-2 rounded-full bg-zw-red/10 hover:bg-zw-red text-zw-red hover:text-white font-sofia font-bold text-xs transition-all">Vedi tutte le gallery →</a>
+			<a href="<?php echo esc_url( zw_cat_url( 'cat_gallery' ) ); ?>" class="px-4 py-2 rounded-full bg-zw-red/10 hover:bg-zw-red text-zw-redDark hover:text-white font-sofia font-bold text-xs transition-all">Vedi tutte le gallery →</a>
 		</div>
 
 		<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">

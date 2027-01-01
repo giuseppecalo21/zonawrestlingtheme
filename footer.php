@@ -86,19 +86,21 @@ $zw_items  = function_exists( 'zw_menu_items' ) ? zw_menu_items() : array();
 </div>
 
 <!-- Ricerca -->
-<div id="searchModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-lg items-start justify-center pt-20 p-4" role="dialog" aria-modal="true" aria-label="Cerca" data-zw-modal>
-	<div class="w-full max-w-2xl rounded-modal bg-zw-surfaceDark text-white p-6 nf-shadow-dark">
-		<div class="flex items-center justify-between mb-4">
-			<span class="font-sofia font-extrabold text-lg text-white">Cerca su ZonaWrestling</span>
-			<button type="button" data-zw-close class="px-3 py-1 rounded-full bg-white/10 hover:bg-zw-red text-xs text-white">Chiudi ×</button>
-		</div>
-		<form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-2">
+<div id="searchModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-lg items-start justify-center sm:pt-[9vh] sm:p-4" role="dialog" aria-modal="true" aria-label="Cerca" data-zw-modal>
+	<div class="zw-find w-full max-w-3xl h-full sm:h-auto sm:max-h-[82vh] sm:rounded-modal bg-zw-surfaceDark text-white nf-shadow-dark flex flex-col overflow-hidden">
+		<form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" class="zw-find-bar flex items-center gap-3 px-4 sm:px-6 h-[68px] sm:h-[78px] shrink-0">
+			<?php echo zw_icon( 'search', 'w-6 h-6 text-zw-redSoft shrink-0' ); // phpcs:ignore ?>
 			<label class="screen-reader-text" for="searchBoxInput">Cerca</label>
-			<input id="searchBoxInput" type="search" name="s" autocomplete="off" placeholder="Cerca wrestler, show o federazione…" class="flex-1 min-w-0 px-5 py-3.5 rounded-2xl bg-black/50 text-sm text-white placeholder-white/40 border-0 focus:outline-none focus:ring-2 focus:ring-zw-red" />
-			<button type="submit" class="px-5 py-3.5 rounded-full bg-zw-red hover:bg-zw-redSoft text-white font-sofia font-extrabold text-sm shrink-0">Cerca</button>
+			<input id="searchBoxInput" type="search" name="s" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="Nome, show o notizia…" role="combobox" aria-expanded="false" aria-controls="searchResultsList" aria-autocomplete="list" class="flex-1 min-w-0 h-full bg-transparent border-0 p-0 font-sofia font-extrabold text-xl sm:text-[26px] tracking-tight text-white placeholder-white/35 focus:outline-none" />
+			<button type="button" data-zw-close class="h-9 px-3.5 rounded-full bg-white/10 hover:bg-zw-red text-xs font-sofia font-bold text-white shrink-0 transition-colors">Chiudi</button>
 		</form>
-		<div id="searchResultsList" class="mt-4 space-y-2 max-h-72 overflow-y-auto" aria-live="polite">
-			<p class="text-xs text-white/40 py-4 text-center">Scrivi almeno tre lettere per vedere i primi risultati</p>
+		<div id="searchResultsList" class="zw-find-list flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-4 py-4"></div>
+		<p id="searchStatus" class="screen-reader-text" role="status" aria-live="polite"></p>
+		<div class="hidden sm:flex items-center gap-5 px-6 h-11 shrink-0 bg-black/30 text-[11px] font-semibold text-white/60" aria-hidden="true">
+			<span><kbd class="zw-kbd">↑</kbd> <kbd class="zw-kbd">↓</kbd> scorri</span>
+			<span><kbd class="zw-kbd">Invio</kbd> apri</span>
+			<span><kbd class="zw-kbd">Esc</kbd> chiudi</span>
+			<span class="ml-auto"><kbd class="zw-kbd">/</kbd> cerca da qualsiasi pagina</span>
 		</div>
 	</div>
 </div>

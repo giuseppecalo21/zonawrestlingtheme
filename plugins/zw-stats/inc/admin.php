@@ -15,7 +15,7 @@ add_action( 'admin_post_zw_stats', function () {
 		wp_die( 'Non hai i permessi per farlo.' );
 	}
 	check_admin_referer( 'zw_stats' );
-	$args = wp_unslash( $_POST ) + array( 'line' => '', 'text' => '', 'week' => '' );
+	$args = wp_unslash( $_POST ) + array( 'line' => '', 'text' => '', 'week' => '', 'pair' => '' );
 	$do   = isset( $args['do'] ) ? sanitize_key( $args['do'] ) : '';
 	if ( 'ignore' === $do ) {
 		$do           = 'fix';
@@ -64,14 +64,18 @@ function zw_stats_admin_page() {
 				echo '<br><a href="' . esc_url( (string) get_edit_post_link( $a['post'] ) ) . '">Modifica il report</a> · <a href="' . esc_url( get_permalink( $a['post'] ) ) . '">Vedi</a>';
 			}
 			echo '</td><td>';
-			if ( 'event' === $a['type'] ) {
+			if ( 'name' === $a['type'] ) {
+				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><input type="hidden" name="pair" value="' . esc_attr( $a['pair'] ) . '"><button class="button button-primary" name="do" value="same">Sì, unisci i dati</button> <button class="button" name="do" value="noair">No, sono due persone</button>' ); // phpcs:ignore
+			} elseif ( 'few' === $a['type'] ) {
+				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Sì, è completo</button> <span class="description">oppure aggiungi i match mancanti nel report. Intanto i box restano visibili.</span>' ); // phpcs:ignore
+			} elseif ( 'event' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Non serve</button> <span class="description">oppure pubblica i risultati (o correggi la data nel calendario)</span>' ); // phpcs:ignore
 			} elseif ( 'missing' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">Non è andata in onda</button> <span class="description">oppure pubblica il report</span>' ); // phpcs:ignore
 			} elseif ( 'taped' === $a['type'] ) {
 				echo zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $a['week'] ) . '"><button class="button" name="do" value="noair">L’elenco è completo</button>' ); // phpcs:ignore
 			} elseif ( ! empty( $a['raw'] ) ) {
-				echo zw_stats_form( '<input type="hidden" name="line" value="' . esc_attr( $a['line'] ) . '"><textarea name="text" rows="2" style="width:100%" aria-label="Riga corretta">' . esc_textarea( $a['raw'] ) . '</textarea><button class="button button-primary" name="do" value="fix">Usa questa versione</button> <button class="button" name="do" value="ignore">Non contare</button>' ); // phpcs:ignore
+				echo zw_stats_form( '<input type="hidden" name="line" value="' . esc_attr( $a['line'] ) . '">' . ( empty( $a['hint'] ) ? '' : '<p style="margin-top:0">Ho aggiunto i componenti visti negli altri report: controlla che siano loro prima di confermare.</p>' ) . '<textarea name="text" rows="3" style="width:100%" aria-label="Riga corretta">' . esc_textarea( empty( $a['hint'] ) ? $a['raw'] : $a['hint'] ) . '</textarea><button class="button button-primary" name="do" value="fix">Usa questa versione</button> <button class="button" name="do" value="ignore">Non contare</button>' ); // phpcs:ignore
 			} else {
 				echo 'Correggi il report.';
 			}
@@ -82,10 +86,18 @@ function zw_stats_admin_page() {
 
 	$noair = (array) get_option( 'zw_stats_noair', array() );
 	$fixes = (array) get_option( 'zw_stats_fixes', array() );
-	if ( $noair || $fixes ) {
+	$same  = (array) get_option( 'zw_stats_aliases', array() );
+	if ( $noair || $fixes || $same ) {
 		echo '<h2>Scelte fatte a mano</h2><table class="widefat striped"><tbody>';
+		foreach ( $same as $from => $to ) {
+			echo '<tr><td>«' . esc_html( $from ) . '» conta come «' . esc_html( $to ) . '»</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="pair" value="' . esc_attr( $from . '~' . $to ) . '"><button class="button" name="do" value="notsame">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
+		}
 		foreach ( $noair as $w ) {
 			list( $show, $week ) = explode( '|', $w );
+			if ( 'name' === $show || 'few' === $show ) {
+				echo '<tr><td>' . esc_html( 'few' === $show ? get_the_title( (int) $week ) . ': report completo' : '«' . str_replace( '~', '» e «', $week ) . '»: due persone diverse' ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
+				continue;
+			}
 			echo '<tr><td>' . esc_html( 'taped' === $show ? get_the_title( (int) $week ) . ': elenco completo' : ( 'event' === $show ? get_the_title( (int) $week ) . ': da non controllare' : $show . ', settimana ' . substr( $week, 6 ) . ' del ' . substr( $week, 0, 4 ) . ': non andata in onda' ) ) . '</td><td style="width:120px">' . zw_stats_form( '<input type="hidden" name="week" value="' . esc_attr( $w ) . '"><button class="button" name="do" value="air">Annulla</button>' ) . '</td></tr>'; // phpcs:ignore
 		}
 		foreach ( $fixes as $id => $text ) {

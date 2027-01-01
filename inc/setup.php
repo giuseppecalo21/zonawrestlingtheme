@@ -81,6 +81,14 @@ add_filter( 'emoji_svg_url', '__return_false' );
 // Carica il CSS dei soli blocchi presenti nella pagina.
 add_filter( 'should_load_separate_core_block_assets', '__return_true' );
 
+// Al primo cambio di tema si annota com'era il sito: serve al ritorno di emergenza (dev/ritorno).
+add_action( 'after_switch_theme', function ( $old_name, $old_theme = null ) {
+	$old = $old_theme instanceof WP_Theme ? $old_theme->get_stylesheet() : '';
+	if ( $old && 'zonawrestling' !== $old ) {
+		update_option( 'zw_before_switch', array( 'theme' => $old, 'plugins' => (array) get_option( 'active_plugins', array() ), 'time' => current_time( 'mysql' ) ), false );
+	}
+}, 10, 2 );
+
 add_action( 'wp_enqueue_scripts', function () {
 	$css = ZW_DIR . '/assets/css/main.css';
 	$js  = ZW_DIR . '/assets/js/main.js';
@@ -91,6 +99,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_localize_script( 'zw-main', 'ZW', array(
 		'rest'    => esc_url_raw( rest_url() ),
 		'home'    => esc_url_raw( home_url( '/' ) ),
+		'fast'    => esc_url_raw( ZW_URI . '/fast.php' ),
 		'postId'  => ( is_singular( 'post' ) && ! is_preview() ) ? get_queried_object_id() : 0,
 		'views'   => (int) zw_opt( 'views_enabled' ),
 		'stories' => is_front_page() ? zw_stories_data() : array(),

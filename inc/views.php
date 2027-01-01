@@ -51,16 +51,10 @@ add_action( 'rest_api_init', function () {
 		'methods'             => 'POST',
 		'permission_callback' => '__return_true',
 		'callback'            => function ( $request ) {
-			global $wpdb;
-			$post_id = (int) $request['id'];
-			if ( ! zw_opt( 'views_enabled' ) || 'post' !== get_post_type( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
-				return new WP_REST_Response( null, 204 );
+			// Strada di riserva: di solito il browser usa fast.php, che non carica tema e plugin.
+			if ( zw_opt( 'views_enabled' ) ) {
+				zw_count_view( (int) $request['id'] );
 			}
-			$wpdb->query( $wpdb->prepare(
-				'INSERT INTO ' . zw_views_table() . ' (post_id, day, views) VALUES (%d, %s, 1) ON DUPLICATE KEY UPDATE views = views + 1', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$post_id,
-				zw_today()
-			) );
 			return new WP_REST_Response( null, 204 );
 		},
 	) );

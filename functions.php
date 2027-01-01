@@ -17,6 +17,7 @@ require ZW_DIR . '/inc/events.php';      // Eventi (plugin ZW Events Calendar).
 require ZW_DIR . '/inc/stories.php';     // Stories per federazione.
 require ZW_DIR . '/inc/views.php';       // Contatore "Le più lette di oggi".
 require ZW_DIR . '/inc/feed.php';        // Feed notizie della home (filtri e "carica altre").
+require ZW_DIR . '/inc/find.php';        // Ricerca: indice, finestra istantanea e pagina dei risultati.
 require ZW_DIR . '/inc/post-meta.php';   // Campi dell'articolo e dell'autore.
 require ZW_DIR . '/inc/content.php';     // Filtri sul testo dell'articolo, breadcrumb, podcast.
 require ZW_DIR . '/inc/video.php';       // Pagina dei video: player grande, dati del video, correlati.

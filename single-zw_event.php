@@ -127,10 +127,8 @@ zw_stage_open();
 			</div>
 			<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 				<?php foreach ( $zw_facts as $zw_fact ) : ?>
-					<div class="flex items-center gap-3.5 rounded-[18px] bg-zw-lightBg px-4 py-3.5">
-						<span class="w-10 h-10 rounded-full bg-white text-zw-red flex items-center justify-center shrink-0 nf-shadow-light"><?php echo zw_icon( $zw_fact[0], 'w-[18px] h-[18px]' ); // phpcs:ignore ?></span>
-						<div class="min-w-0">
-							<dt class="text-[11px] font-sofia font-extrabold uppercase tracking-wider text-zw-muted"><?php echo esc_html( $zw_fact[1] ); ?></dt>
+					<div class="relative flex flex-col justify-center min-h-[68px] rounded-[18px] bg-zw-lightBg pl-[70px] pr-4 py-3.5">
+						<dt class="text-[11px] font-sofia font-extrabold uppercase tracking-wider text-zw-muted"><span class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white text-zw-red flex items-center justify-center nf-shadow-light"><?php echo zw_icon( $zw_fact[0], 'w-[18px] h-[18px]' ); // phpcs:ignore ?></span><?php echo esc_html( $zw_fact[1] ); ?></dt>
 							<dd class="font-sofia font-extrabold text-[15px] text-zw-ink leading-snug m-0">
 								<?php if ( $zw_fact[3] && ! is_wp_error( $zw_fact[3] ) ) : ?>
 									<a href="<?php echo esc_url( $zw_fact[3] ); ?>" class="hover:text-zw-red transition-colors"><?php echo esc_html( $zw_fact[2] ); ?></a>
@@ -138,7 +136,6 @@ zw_stage_open();
 									<?php echo esc_html( $zw_fact[2] ); ?>
 								<?php endif; ?>
 							</dd>
-						</div>
 					</div>
 				<?php endforeach; ?>
 			</dl>
