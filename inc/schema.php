@@ -269,6 +269,9 @@ function zw_schema_event( $post ) {
 		$data['image'] = array( $image[0] );
 	}
 	foreach ( $event['feds'] as $fed ) {
+		if ( in_array( $fed->slug, zw_opt_list( 'not_feds' ), true ) ) {
+			continue; // «Show italiani» raccoglie federazioni diverse: non organizza nulla.
+		}
 		$data['organizer'][] = array( '@type' => 'Organization', 'name' => zw_schema_text( $fed->name ) );
 	}
 	// Evento concluso: l'articolo con i risultati collegato nel testo dalla redazione.

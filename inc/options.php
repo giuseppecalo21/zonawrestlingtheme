@@ -34,6 +34,8 @@ function zw_option_defaults() {
 		// Google.
 		'google_news_url'  => 'https://news.google.com/publications/CAAqLQgKIidDQklTRndnTWFoTUtFWHB2Ym1GM2NtVnpkR3hwYm1jdWJtVjBLQUFQAQ?ceid=IT:it&oc=3',
 		'google_pref_url'  => 'https://www.google.com/preferences/source?q=zonawrestling.net',
+		// Voci di «Federazioni» degli eventi che non sono una federazione.
+		'not_feds'         => 'show-italiani',
 		// Autori che sono firme collettive, non persone (nome usato nell'indirizzo della pagina autore).
 		'team_authors'     => 'redazione-di-zona-wrestling',
 		// Logo per Google, leggibile su fondo bianco (ID dell'immagine; 0 = bollo nero del tema).
