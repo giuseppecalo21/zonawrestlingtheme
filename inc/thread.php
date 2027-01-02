@@ -105,9 +105,9 @@ function zw_thread_box( $post = null ) {
 	foreach ( $thread['steps'] as $s ) {
 		$title = preg_replace( '/^[A-Z][A-Z0-9 ]{1,16}:\s+/u', '', get_the_title( $s['id'] ) );
 		$title = mb_strtoupper( mb_substr( $title, 0, 1 ) ) . mb_substr( $title, 1 );
-		$html .= '<li><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $s['id'] ) ) . '">' . esc_html( get_the_date( 'j F', $s['id'] ) ) . '</time><a href="' . esc_url( get_permalink( $s['id'] ) ) . '">' . esc_html( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) ) . '</a></li>';
+		$html .= '<li><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $s['id'] ) ) . '">' . esc_html( mb_strtolower( get_the_date( 'j F', $s['id'] ) ) ) . '</time><a href="' . esc_url( get_permalink( $s['id'] ) ) . '">' . esc_html( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) ) . '</a></li>';
 	}
-	return $html . '<li class="is-now"><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $post ) ) . '">' . esc_html( get_the_date( 'j F', $post ) ) . '</time><span>L’articolo che stai leggendo</span></li></ol></section>';
+	return $html . '<li class="is-now"><time datetime="' . esc_attr( get_the_date( 'Y-m-d', $post ) ) . '">' . esc_html( mb_strtolower( get_the_date( 'j F', $post ) ) ) . '</time><span>L’articolo che stai leggendo</span></li></ol></section>';
 }
 
 /* Bacheca: si vede quali tappe ha trovato il tema, se ne può togliere qualcuna o spegnere il riquadro. */

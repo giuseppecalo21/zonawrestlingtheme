@@ -68,3 +68,10 @@ npm run build
 - `fast.php` — risposte veloci per ricerca e contatore delle letture
 - `inc/` — logica: ricerca, impostazioni, valutazioni, eventi, stories, più lette, feed, SEO e dati strutturati
 - `assets/fonts/` — font del tema (Sofia Sans, Sofia Sans Condensed, Chivo; licenza SIL OFL), niente Google Fonts
+
+## Regia dell'articolo e «La storia fin qui»
+
+- `inc/layout.php` decide in un punto solo l'ordine dei riquadri (posizioni calcolate in `inc/layout-core.php`): «In breve» in cima; nel testo un banner e i prodotti WWE Shop, mai attaccati fra loro né a post, video e immagini; dopo il testo fonti, banner finale, storia e statistiche nello stesso riquadro, prodotti se nel testo non c'era posto, evento. I plugin WWE Shop e ZW Statistiche non sono stati modificati: si sposta il loro HTML.
+- **Banner nel testo**: aggancio `zw_ad_in_text`. In Ad Inserter il blocco va messo su questo aggancio, non «dopo il paragrafo 1», altrimenti la regia non lo vede.
+- `inc/thread.php` e `inc/thread-core.php`: le tappe sono titoli già pubblicati, scelti con regole fisse (niente AI, niente servizi esterni). Servono due nomi nel titolo, presenti anche fra i tag, e almeno tre articoli precedenti. Esclusi dichiarazioni, opinioni, quote, video, risultati; spento se c'è un lutto o una vicenda giudiziaria. In bacheca si tolgono singole tappe o tutto il riquadro.
+- Prova da riga di comando: `php dev/prova-regia.php`.
