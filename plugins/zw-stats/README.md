@@ -1,4 +1,4 @@
-# ZW Statistiche 1.0.2
+# ZW Statistiche 1.0.3
 
 Plugin separato dal tema. Legge i report della categoria **Risultati**, conta i match di WWE e AEW e mostra:
 
@@ -10,7 +10,7 @@ Nessuna AI: regole fisse per leggere le righe, modelli fissi per le frasi.
 ## Cosa conta
 
 - Si parte dal **1° ottobre 2026** (già impostato; si cambia nelle impostazioni).
-- Gli speciali Worlds Collide, John Cena Classic e Saturday Night's Main Event valgono come match televisivi (scelta di Giuseppe): servono un articolo "RISULTATI: …" e, per il controllo, l'evento in calendario.
+- Gli speciali Worlds Collide, John Cena Classic e Saturday Night's Main Event valgono come match televisivi (scelta di Giuseppe): basta un articolo "RISULTATI: …". Non vanno in calendario (Giuseppe, 2/1/2027), quindi se l'articolo manca il plugin non può segnalarlo.
 - Raw, SmackDown, NXT, Dynamite, Collision e i premium live event / pay-per-view (pre-show compresi). Fuori: live event, Main Event, Evolve, ROH, altre federazioni.
 - Battle royal e Royal Rumble non entrano nel conto: i report dicono chi ha vinto, non tutti i partecipanti.
 - No contest e pareggi sono match "senza vincitore". Nei match a più persone, tutti quelli battuti risultano sconfitti.
@@ -34,7 +34,7 @@ Si risolve da **Strumenti → Statistiche ZW**: riscrivere la riga (solo per il 
 
 - I premium live event e i pay-per-view si controllano con il calendario (`zw_event`): se un evento non è in calendario, la sua assenza non viene segnalata. Per gli eventi in due serate basta che ci siano i risultati di una.
 - Si leggono solo gli articoli in **Risultati** con titolo "RISULTATI: …". "Worlds Collide Doomsday, registrato stanotte, tutti i risultati" (16.12.2026) è nella categoria WWE e quindi non è contato né segnalato.
-- Uno show che non è né in calendario né tra i Risultati resta invisibile: è il caso del John Cena Classic del 14.12.2026. Basta aggiungerlo al calendario perché venga segnalato.
+- Uno show che non è né in calendario né tra i Risultati resta invisibile. Vale per gli speciali TV, che in calendario non ci vanno.
 - Se un articolo dei risultati esiste ma **non elenca tutti i match**, il plugin non può saperlo. È successo a Dynamite/Collision dell'11.11.2026 (quattro match mancanti) e a Collision Grand Slam France (due): sullo staging le copie sono state completate con le analisi, in produzione no.
 - Le analisi degli show non vengono lette: a volte si saltano.
 - Le varianti dei nomi e le coppie fisse sono in `inc/parser.php` (`zw_stats_default_aliases`, `zw_stats_default_teams`).
@@ -44,6 +44,7 @@ Si risolve da **Strumenti → Statistiche ZW**: riscrivere la riga (solo per il 
 
 ```bash
 php plugins/zw-stats/tests/parser.php   # prove di lettura, da lanciare a ogni modifica di inc/parser.php
+php plugins/zw-stats/tests/forme.php ../zw-dirette-live/RISULTATI-FORME.md   # le forme ammesse negli articoli si leggono tutte bene?
 php plugins/zw-stats/tests/report.php articoli.json   # righe da controllare
 ALL=1 php plugins/zw-stats/tests/report.php articoli.json   # tutte le letture
 WHO="Penta" php plugins/zw-stats/tests/report.php articoli.json   # i match di un wrestler

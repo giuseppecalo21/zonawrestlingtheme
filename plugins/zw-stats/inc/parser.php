@@ -38,6 +38,7 @@ function zw_stats_default_aliases() {
 	return array(
 		'kofi'         => 'kofi kingston',
 		'stacks'       => 'channing lorenzo',
+		'stacks lorenzo' => 'channing lorenzo',
 		'adam page'    => 'hangman adam page',
 		'beast mortons' => 'beast mortos',
 		'hangman page' => 'hangman adam page',
@@ -113,6 +114,8 @@ function zw_stats_split( $s ) {
  */
 function zw_stats_side( $s, $ctx ) {
 	$out = array( 'people' => array(), 'champ' => false, 'unknown' => array(), 'teams' => array() );
+	// Chi accompagna non combatte, anche se è un gruppo con i nomi tra parentesi: «(accompagnata dalle Fatal Influence (X e Y))».
+	$s   = preg_replace( '/\s*\((?:accompagnat[oaie]\b|con\s|w\/)(?:[^()]|\([^()]*\))*\)/u', '', $s );
 	$s   = zw_stats_cut( $s, array( '/,?\s*accompagnat[oaie]\b/u', '/,\s*con\s/u' ) );
 	$s   = preg_replace( '/\b(Hank|Boom|Cage) (?:&|e|and) (Tank|Doom|Cope)\b/u', '$1-and-$2', $s );
 
@@ -154,9 +157,9 @@ function zw_stats_side( $s, $ctx ) {
 		if ( ! $group && preg_match( '/\b(jobber|lottator|lottatric|wrestler|squadra)/iu', $name ) ) {
 			continue;
 		}
-		$article = preg_match( "/^(?:i|gli|il|la|le|lo|un|una)\s+|^l['’]\s*/u", $name );
+		$article = preg_match( "/^(?:i|gli|il|la|le|lo|un|una)\s+|^[lL]['’]\s*/u", $name );
 		$plural  = preg_match( '/^(?:I|Gli|Il|Le)\s+/u', $name );
-		$bare    = preg_replace( "/^(?:i|gli|il|le|lo|un|una)\s+|^la\s+|^l['’]\s*/u", '', $name );
+		$bare    = preg_replace( "/^(?:i|gli|il|le|lo|un|una)\s+|^la\s+|^[lL]['’]\s*/u", '', $name );
 		$bare    = $plural ? preg_replace( '/^(?:I|Gli|Il|Le)\s+/u', '', $bare ) : $bare;
 		$key     = zw_stats_key( $bare );
 		$key     = $group ? preg_replace( '/^la /', '', $key ) : $key;
@@ -272,13 +275,13 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$at = $m[0][0][1];
 		$a  = $label( substr( $s, 0, $at ) );
 		$b  = substr( $s, $at + strlen( $m[0][0][0] ) );
-		if ( preg_match( '/\b(?:per|via|tramite)\s+(squalifica|DQ|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio)\b/iu', zw_stats_mask( $b ), $how ) ) {
+		if ( preg_match( '/\b(?:per|via|tramite)\s+(squalifica|DQ|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio|abbandono|forfait)\b/iu', zw_stats_mask( $b ), $how ) ) {
 			$r['how'] = str_replace( array( 'dq', 'ko' ), array( 'squalifica', 'KO' ), mb_strtolower( $how[1] ) );
 		}
 		$full = $b;
 		$b    = zw_stats_cut( $b, array(
 			'/,?\s+e\s+(?:mantien|manteng|conquist|divent|vinc|resta|si prend|riconquist)/u',
-			'/,?\s+(?:per|via|tramite)\s+(?:squalifica|DQ\b|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|decisione|il titolo)/iu',
+			'/,?\s+(?:per|via|tramite)\s+(?:squalifica|DQ\b|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|abbandono|forfait|decisione|il titolo)/iu',
 			'/,\s+(?:(?!\s(?:e|ed)\s)[^,])+\s+(?:mantien|manteng|unic[oa] sopravvissut)/u',
 			'/,\s+(?:vinc|conquist|mantien|manteng|elimin|poi)/u',
 			'/\s+nel main event/u', '/\s+\d+\s?-\s?\d+/u', '/\s+(?:in|dopo)\s+(?:\d|un)/u', '/\s+[—–-]\s+/u', '/,?\s+e\s+(?:lo|la|li|le|si|ne)\s+\p{Ll}/u',
