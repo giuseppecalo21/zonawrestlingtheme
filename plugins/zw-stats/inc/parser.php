@@ -38,6 +38,7 @@ function zw_stats_default_aliases() {
 	return array(
 		'kofi'         => 'kofi kingston',
 		'stacks'       => 'channing lorenzo',
+		'stacks lorenzo' => 'channing lorenzo',
 		'adam page'    => 'hangman adam page',
 		'beast mortons' => 'beast mortos',
 		'hangman page' => 'hangman adam page',
@@ -274,13 +275,13 @@ function zw_stats_parse_line( $raw, $ctx ) {
 		$at = $m[0][0][1];
 		$a  = $label( substr( $s, 0, $at ) );
 		$b  = substr( $s, $at + strlen( $m[0][0][0] ) );
-		if ( preg_match( '/\b(?:per|via|tramite)\s+(squalifica|DQ|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio)\b/iu', zw_stats_mask( $b ), $how ) ) {
+		if ( preg_match( '/\b(?:per|via|tramite)\s+(squalifica|DQ|sottomissione|(?:doppio )?count-?\s?out|interruzione|KO|conteggio|abbandono|forfait)\b/iu', zw_stats_mask( $b ), $how ) ) {
 			$r['how'] = str_replace( array( 'dq', 'ko' ), array( 'squalifica', 'KO' ), mb_strtolower( $how[1] ) );
 		}
 		$full = $b;
 		$b    = zw_stats_cut( $b, array(
 			'/,?\s+e\s+(?:mantien|manteng|conquist|divent|vinc|resta|si prend|riconquist)/u',
-			'/,?\s+(?:per|via|tramite)\s+(?:squalifica|DQ\b|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|decisione|il titolo)/iu',
+			'/,?\s+(?:per|via|tramite)\s+(?:squalifica|DQ\b|sottomissione|(?:doppio )?count|interruzione|schienamento|KO|conteggio|abbandono|forfait|decisione|il titolo)/iu',
 			'/,\s+(?:(?!\s(?:e|ed)\s)[^,])+\s+(?:mantien|manteng|unic[oa] sopravvissut)/u',
 			'/,\s+(?:vinc|conquist|mantien|manteng|elimin|poi)/u',
 			'/\s+nel main event/u', '/\s+\d+\s?-\s?\d+/u', '/\s+(?:in|dopo)\s+(?:\d|un)/u', '/\s+[—–-]\s+/u', '/,?\s+e\s+(?:lo|la|li|le|si|ne)\s+\p{Ll}/u',

@@ -44,6 +44,7 @@ Si risolve da **Strumenti → Statistiche ZW**: riscrivere la riga (solo per il 
 
 ```bash
 php plugins/zw-stats/tests/parser.php   # prove di lettura, da lanciare a ogni modifica di inc/parser.php
+php plugins/zw-stats/tests/forme.php ../zw-dirette-live/RISULTATI-FORME.md   # le forme ammesse negli articoli si leggono tutte bene?
 php plugins/zw-stats/tests/report.php articoli.json   # righe da controllare
 ALL=1 php plugins/zw-stats/tests/report.php articoli.json   # tutte le letture
 WHO="Penta" php plugins/zw-stats/tests/report.php articoli.json   # i match di un wrestler

@@ -1,5 +1,7 @@
 # Regole da aggiungere al prompt degli articoli dei risultati (WWE e AEW)
 
+Tutte le forme ammesse, con l'articolo giusto davanti a ogni gruppo: https://github.com/giuseppecalo21/zw-dirette-live/blob/main/RISULTATI-FORME.md (se qualcosa qui non coincide, vale quel file).
+
 ELENCO DEI RISULTATI: regole obbligatorie
 
 1. Il titolo inizia con "RISULTATI: WWE" o "RISULTATI: AEW", poi nome dello show e data dello show (non della pubblicazione) nel formato GG.MM.AAAA. Per i grandi eventi basta l'anno: "RISULTATI: WWE Royal Rumble 2027". Per gli speciali TV metti sempre la data completa. Aggiungi "spoiler" nel titolo solo se lo show è registrato e non è ancora andato in onda.
