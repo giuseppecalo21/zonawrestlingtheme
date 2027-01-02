@@ -156,9 +156,9 @@ function zw_stats_side( $s, $ctx ) {
 		if ( ! $group && preg_match( '/\b(jobber|lottator|lottatric|wrestler|squadra)/iu', $name ) ) {
 			continue;
 		}
-		$article = preg_match( "/^(?:i|gli|il|la|le|lo|un|una)\s+|^l['’]\s*/u", $name );
+		$article = preg_match( "/^(?:i|gli|il|la|le|lo|un|una)\s+|^[lL]['’]\s*/u", $name );
 		$plural  = preg_match( '/^(?:I|Gli|Il|Le)\s+/u', $name );
-		$bare    = preg_replace( "/^(?:i|gli|il|le|lo|un|una)\s+|^la\s+|^l['’]\s*/u", '', $name );
+		$bare    = preg_replace( "/^(?:i|gli|il|le|lo|un|una)\s+|^la\s+|^[lL]['’]\s*/u", '', $name );
 		$bare    = $plural ? preg_replace( '/^(?:I|Gli|Il|Le)\s+/u', '', $bare ) : $bare;
 		$key     = zw_stats_key( $bare );
 		$key     = $group ? preg_replace( '/^la /', '', $key ) : $key;

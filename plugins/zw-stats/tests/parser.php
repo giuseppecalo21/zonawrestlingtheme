@@ -25,6 +25,8 @@ $cases = array(
 	'Cody Rhodes contro Gunther: il match non è mai iniziato'                      => 'void',
 	'Royal Rumble Match: vince Penta'                                              => 'battle',
 	'Ricochet contro Mark Briscoe'                                                 => 'card',
+	'Dolph Ziggler vs JD McDonagh termina in pareggio (doppio count-out)'          => 'ok draw [] Dolph Ziggler | JD McDonagh',
+	'L\'Imperium (Ludwig Kaiser e Giovanni Vinci) batte i Pretty Deadly (Elton Prince e Kit Wilson)' => 'ok win [] Ludwig Kaiser + Giovanni Vinci | Elton Prince + Kit Wilson',
 );
 $bad = 0;
 foreach ( $cases as $line => $want ) {
@@ -48,5 +50,11 @@ if ( $sim !== $want ) {
 	$bad++;
 	echo 'NO  nomi simili: ' . json_encode( $sim ) . "\n";
 }
-echo $bad ? "$bad prove non riuscite\n" : count( $cases ) + 1 . " prove riuscite\n";
+// L'articolo maiuscolo a inizio riga non fa parte del nome del gruppo.
+$team = array_keys( zw_stats_parse_line( 'L’Imperium (Ludwig Kaiser e Giovanni Vinci) batte Gunther', array() )['teams'] );
+if ( array( 'imperium' ) !== $team ) {
+	$bad++;
+	echo 'NO  nome del gruppo: ' . json_encode( $team ) . "\n";
+}
+echo $bad ? "$bad prove non riuscite\n" : count( $cases ) + 2 . " prove riuscite\n";
 exit( $bad ? 1 : 0 );
