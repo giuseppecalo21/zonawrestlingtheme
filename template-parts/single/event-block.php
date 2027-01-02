@@ -10,7 +10,9 @@ $zw_event = zw_event_for_post();
 if ( ! $zw_event ) {
 	return;
 }
-$zw_status = zw_event_status( $zw_event );
+// Versione compatta su telefono quando sopra ci sono già altri riquadri: senza foto grande.
+$zw_compact = ! empty( $args['compact'] );
+$zw_status  = zw_event_status( $zw_event );
 $zw_count  = zw_event_news_count( $zw_event['id'] );
 // Nel conteggio c'è anche l'articolo che si sta leggendo.
 $zw_other = max( 0, $zw_count - 1 );
@@ -34,7 +36,7 @@ if ( $zw_past ) {
 		<div class="absolute inset-0" style="background: linear-gradient(100deg, rgba(9,10,15,.97) 30%, rgba(9,10,15,.82) 65%, rgba(59,13,84,.6) 100%);" aria-hidden="true"></div>
 
 		<div class="relative p-5 sm:p-6 flex flex-col sm:flex-row gap-5 sm:items-center">
-			<a href="<?php echo esc_url( $zw_event['url'] ); ?>" class="relative w-full sm:w-[220px] aspect-video rounded-[18px] overflow-hidden shrink-0 bg-zw-surfaceDark block group" tabindex="-1" aria-hidden="true">
+			<a href="<?php echo esc_url( $zw_event['url'] ); ?>" class="<?php echo $zw_compact ? 'hidden sm:block' : 'block'; ?> relative w-full sm:w-[220px] aspect-video rounded-[18px] overflow-hidden shrink-0 bg-zw-surfaceDark group" tabindex="-1" aria-hidden="true">
 				<?php echo zw_image( $zw_event['thumb'], 460, array( 'class' => 'absolute inset-0 w-full h-full object-cover nf-img-zoom', 'sizes' => '(max-width: 640px) 100vw, 220px', 'alt' => '' ) ); // phpcs:ignore ?>
 				<?php if ( $zw_event['day'] ) : ?>
 					<span class="absolute top-2 left-2 px-2 py-1.5 rounded-xl bg-white text-zw-ink flex flex-col items-center leading-none nf-shadow-dark">

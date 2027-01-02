@@ -317,6 +317,27 @@ a.nf-shadow-light:hover, article.nf-shadow-light:hover { box-shadow: 0 22px 46px
 .zw-prose .alignleft { float: left; margin: 0.3em 1.4em 1em 0; max-width: 50%; }
 .zw-prose .alignright { float: right; margin: 0.3em 0 1em 1.4em; max-width: 50%; }
 .zw-prose::after { content: ""; display: table; clear: both; }
+/* Regia dell'articolo: banner nel testo, approfondimento dopo il testo. */
+.zw-prose .zw-ad-in-text { margin: 2em 0; clear: both; }
+.zw-dossier { font-family: 'Chivo', sans-serif; background: #fff; border-radius: 22px; margin: 32px 0; box-shadow: 0 12px 32px -8px rgba(15, 17, 23, 0.06), 0 4px 12px -2px rgba(15, 17, 23, 0.03); }
+.zw-dossier .zw-stats { margin: 0; background: none; box-shadow: none; border-radius: 0; }
+.zw-dossier .zw-thread ~ .zw-stats { border-top: 1px solid #e6e8ee; }
+.zw-thread { padding: 20px 22px 8px; }
+.zw-thread-title { position: relative; font-family: 'Sofia Sans', sans-serif; font-weight: 900; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; padding-left: 20px; color: #0f1117; }
+.zw-thread-title::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; border-radius: 99px; background: #d7182a; }
+.zw-thread-names { margin: 2px 0 14px; padding-left: 20px; font-size: 14px; color: #64687a; }
+.zw-thread ol { list-style: none; margin: 0; padding: 0; }
+.zw-thread li { position: relative; padding: 0 0 15px 20px; }
+.zw-thread li::before { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 99px; background: #fff; border: 2px solid #d7182a; }
+.zw-thread li::after { content: ""; position: absolute; left: 4px; top: 17px; bottom: -1px; width: 2px; background: #e6e8ee; }
+.zw-thread li:last-child::after { display: none; }
+.zw-thread li.is-now::before { background: #d7182a; }
+.zw-thread time { display: block; font-size: 12.5px; line-height: 1.4; color: #64687a; }
+.zw-thread a { display: block; margin-top: 1px; font-weight: 600; font-size: 15px; line-height: 1.4; color: #0f1117; }
+.zw-thread a:hover { color: #d7182a; text-decoration: underline; text-underline-offset: 3px; }
+.zw-thread .is-now span { font-size: 15px; line-height: 1.4; color: #64687a; }
+@media (max-width: 480px) { .zw-thread { padding: 18px 16px 6px; } }
+
 /* Indice «In questo articolo» del plugin Gemini/SEO: gli stili scritti nell'HTML vanno sostituiti. */
 .zw-prose .zw-toc { background: #fff !important; border: 0 !important; border-radius: 22px !important; padding: 20px 24px !important; margin: 2em 0 !important; box-shadow: inset 0 0 0 1px rgba(15, 17, 23, 0.08); }
 .zw-prose .zw-toc strong { font-family: 'Sofia Sans', sans-serif; font-weight: 900; font-size: 19px; color: #0f1117; }

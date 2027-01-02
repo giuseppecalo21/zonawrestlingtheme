@@ -12,27 +12,25 @@ function zw_reading_time( $post = null ) {
 	return max( 1, (int) round( $words / 200 ) );
 }
 
-/**
- * Nel testo dell'articolo: riquadro "In breve" dopo il primo paragrafo
- * e valutazione (se presente) in fondo.
- */
+/** Riquadro "In breve", in cima al testo (lo mette al suo posto layout.php). */
+function zw_in_breve_box() {
+	$points = zw_in_breve();
+	if ( ! $points ) {
+		return '';
+	}
+	$box = '<section aria-label="In breve" class="zw-in-breve not-prose bg-white rounded-[22px] nf-shadow-light p-5 sm:p-6 mb-8"><div class="flex items-center gap-2.5 mb-4"><span class="w-2.5 h-6 rounded-full bg-zw-red inline-block nf-red-glow"></span><h2 class="font-sofia font-black text-xl text-zw-ink tracking-tight" style="margin:0">In breve</h2></div><ol class="space-y-3" style="list-style:none;padding:0;margin:0">';
+	foreach ( $points as $i => $point ) {
+		$box .= sprintf( '<li class="flex gap-3.5" style="margin:0 0 .7rem"><span class="font-sofia font-black text-lg text-zw-red leading-none pt-0.5">%02d</span><span class="text-sm sm:text-[15px] text-zw-ink font-medium leading-snug">%s</span></li>', $i + 1, esc_html( $point ) );
+	}
+	return $box . '</ol></section>';
+}
+
+// Valutazione (se presente) in fondo al testo. Fuori dalla regia (pagine dei video) anche «In breve» si mette qui.
 add_filter( 'the_content', function ( $content ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
 		return $content;
 	}
-
-	$points = zw_in_breve();
-	if ( $points ) {
-		$box = '<section aria-label="In breve" class="zw-in-breve not-prose bg-white rounded-[22px] nf-shadow-light p-5 sm:p-6 my-8"><div class="flex items-center gap-2.5 mb-4"><span class="w-2.5 h-6 rounded-full bg-zw-red inline-block nf-red-glow"></span><h2 class="font-sofia font-black text-xl text-zw-ink tracking-tight" style="margin:0">In breve</h2></div><ol class="space-y-3" style="list-style:none;padding:0;margin:0">';
-		foreach ( $points as $i => $point ) {
-			$box .= sprintf( '<li class="flex gap-3.5" style="margin:0 0 .7rem"><span class="font-sofia font-black text-lg text-zw-red leading-none pt-0.5">%02d</span><span class="text-sm sm:text-[15px] text-zw-ink font-medium leading-snug">%s</span></li>', $i + 1, esc_html( $point ) );
-		}
-		$box .= '</ol></section>';
-		$pos  = stripos( $content, '</p>' );
-		$content = false !== $pos ? substr_replace( $content, '</p>' . $box, $pos, 4 ) : $box . $content;
-	}
-
-	return $content . zw_review_box();
+	return ( empty( $GLOBALS['zw_article_layout'] ) ? zw_in_breve_box() : '' ) . $content . zw_review_box();
 }, 20 );
 
 // Video incorporati sempre in 16:9 e mai più larghi della colonna.
