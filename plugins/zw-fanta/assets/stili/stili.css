@@ -262,3 +262,4 @@
 	.zwf.g16:is(.g-gdr, .g-tascabile) .zwf-title { margin-inline: auto; } .zwf.g16:is(.g-gdr, .g-tascabile) .v-ring .zwf-top { margin-inline: 0; }
 	.zwf.g-cabinato .zwf-duel { margin-inline: auto; }
 }
+.zwf.g16.g-cabinato .zwf-tabs [aria-selected="true"] { background: #ffd400; color: #140a1c; }

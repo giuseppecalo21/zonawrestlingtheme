@@ -224,7 +224,7 @@
 			'<span class="zwf-cost">' + r.c + (r.tr ? '<i class="' + (r.tr > 0 ? 'up' : 'dn') + '"></i>' : '') + '</span>' + (o.tag || '') + sprite(k, '', 'loading="lazy"') + '<b>' + esc(r.n) + '</b>' + (o.bars === false ? '' : bars(k)) + '</button>';
 	}
 	function tools(extra) {
-		return '<div class="zwf-tools"><label><span class="zwf-sr">Cerca</span><input type="search" data-in="q" value="' + esc(S.q) + '" placeholder="Cerca un nome"></label><label><span class="zwf-sr">Ordina</span><select data-in="sort">' + [['forma', 'In forma'], ['prezzo', 'Più cari'], ['nome', 'A-Z']].map(function (o) { return '<option value="' + o[0] + '"' + (S.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' + (extra || '') + '</div>';
+		return '<div class="zwf-tools"><label><span class="zwf-sr">Cerca</span><input type="search" data-in="q" value="' + esc(S.q) + '" placeholder="Cerca"></label><label><span class="zwf-sr">Ordina</span><select data-in="sort">' + [['forma', 'In forma'], ['prezzo', 'Più cari'], ['nome', 'A-Z']].map(function (o) { return '<option value="' + o[0] + '"' + (S.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' + (extra || '') + '</div>';
 	}
 
 	V.squadra = function () {
