@@ -113,6 +113,8 @@ function zw_stats_split( $s ) {
  */
 function zw_stats_side( $s, $ctx ) {
 	$out = array( 'people' => array(), 'champ' => false, 'unknown' => array(), 'teams' => array() );
+	// Chi accompagna non combatte, anche se è un gruppo con i nomi tra parentesi: «(accompagnata dalle Fatal Influence (X e Y))».
+	$s   = preg_replace( '/\s*\((?:accompagnat[oaie]\b|con\s|w\/)(?:[^()]|\([^()]*\))*\)/u', '', $s );
 	$s   = zw_stats_cut( $s, array( '/,?\s*accompagnat[oaie]\b/u', '/,\s*con\s/u' ) );
 	$s   = preg_replace( '/\b(Hank|Boom|Cage) (?:&|e|and) (Tank|Doom|Cope)\b/u', '$1-and-$2', $s );
 

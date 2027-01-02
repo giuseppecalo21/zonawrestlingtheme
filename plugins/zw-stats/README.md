@@ -1,4 +1,4 @@
-# ZW Statistiche 1.0.2
+# ZW Statistiche 1.0.3
 
 Plugin separato dal tema. Legge i report della categoria **Risultati**, conta i match di WWE e AEW e mostra:
 
