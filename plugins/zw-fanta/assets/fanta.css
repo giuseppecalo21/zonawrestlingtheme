@@ -91,7 +91,7 @@
 .zwf-win.is-start label { font: 400 13px/1.5 "ZWF Start", monospace; }
 .zwf-alt { text-align: center; }
 .zwf-steps { display: grid; gap: 12px; margin-top: 22px !important; }
-.zwf-steps li { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-items: start; }
+.zwf-steps li { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-items: start; align-content: start; }
 .zwf-steps .zwf-ico { grid-row: 1 / 3; }
 .zwf-steps b { font: 400 13px/1.5 "ZWF Start", monospace; color: var(--gold); }
 

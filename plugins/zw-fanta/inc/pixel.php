@@ -32,12 +32,26 @@ function zwf_ramp( $hex ) {
 			return ( $v << 3 ) | ( $v >> 2 );
 		}, $x );
 	};
-	return array(
+	$ramp = array(
 		$snes( zwf_mix( $c, array( 14, 8, 24 ), 0.78 ) ),
 		$snes( zwf_mix( $c, array( 40, 14, 66 ), $lum > 60 ? 0.34 : 0.45 ) ),
 		$snes( $c ),
 		$snes( zwf_mix( $c, array( 255, 246, 210 ), $lum < 50 ? 0.24 : 0.38 ) ),
 	);
+	foreach ( $ramp as $t => $x ) {
+		zwf_tone( $x, array( $c, $t ) );
+	}
+	return $ramp;
+}
+
+/** Ricorda di quale colore è ogni tono: serve agli stili (looks.php) per ridipingere la figura con altre ombre. */
+function zwf_tone( $rgb, $set = null ) {
+	static $map = array();
+	$k = ( $rgb[0] << 16 ) | ( $rgb[1] << 8 ) | $rgb[2];
+	if ( $set && ( ! isset( $map[ $k ] ) || 2 === $set[1] ) ) {
+		$map[ $k ] = $set;
+	}
+	return isset( $map[ $k ] ) ? $map[ $k ] : null;
 }
 
 /** Ruota la tinta: serve per i colori "Player 2". */
@@ -121,13 +135,37 @@ function zwf_line( $pts, $d ) {
 /* ---------- Tela ---------- */
 
 class ZWF_Canvas {
-	public $px = array();
+	public $px  = array();
+	public $log = null;    // Se è un array, tiene l'elenco delle forme dipinte: lo usano gli stili.
+	public $dy  = 0;
+	private $snap = array();
+
+	/** Registra i pixel scritti a mano dall'ultima forma in poi, un gruppo per colore. */
+	public function flush() {
+		if ( null === $this->log ) {
+			return;
+		}
+		$g = array();
+		foreach ( $this->px as $i => $c ) {
+			if ( ! isset( $this->snap[ $i ] ) || $this->snap[ $i ] !== $c ) {
+				$g[ ( $c[0] << 16 ) | ( $c[1] << 8 ) | $c[2] ][ $i ] = 1;
+			}
+		}
+		foreach ( $g as $k => $m ) {
+			$this->log[] = array( 'dot', $m, array( $k >> 16, ( $k >> 8 ) & 255, $k & 255 ), null );
+		}
+		$this->snap = $this->px;
+	}
 
 	/** Colora una maschera con luce da in alto a sinistra e, se richiesto, contorno interno. */
 	public function fill( $mask, $ramp, $o = array() ) {
 		$o += array( 'line' => true, 'flat' => false, 'deep' => 2, 'clip' => null, 'lit' => true );
 		if ( $o['clip'] ) {
 			$mask = array_intersect_key( $mask, $o['clip'] );
+		}
+		$this->flush();
+		if ( null !== $this->log ) {
+			$this->log[] = array( 'fill', $mask, $ramp[2], $o );
 		}
 		if ( $o['line'] ) {
 			foreach ( $mask as $i => $_ ) {
@@ -151,12 +189,19 @@ class ZWF_Canvas {
 			}
 			$this->px[ $i ] = $ramp[ $t ];
 		}
+		$this->snap = null === $this->log ? array() : $this->px;
 	}
 
 	/** Colore pieno, senza ombre. */
 	public function dot( $mask, $rgb, $clip = null ) {
-		foreach ( $clip ? array_intersect_key( $mask, $clip ) : $mask as $i => $_ ) {
+		$mask = $clip ? array_intersect_key( $mask, $clip ) : $mask;
+		$this->flush();
+		foreach ( $mask as $i => $_ ) {
 			$this->px[ $i ] = $rgb;
+		}
+		if ( null !== $this->log ) {
+			$this->log[] = array( 'dot', $mask, $rgb, null );
+			$this->snap  = $this->px;
 		}
 	}
 
@@ -175,6 +220,8 @@ class ZWF_Canvas {
 	}
 
 	public function shift( $dy ) {
+		$this->flush();
+		$this->dy += $dy;
 		$out = array();
 		foreach ( $this->px as $i => $c ) {
 			$n = $i + $dy * ZWF_W;

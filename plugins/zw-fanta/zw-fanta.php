@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 define( 'ZW_FANTA_VERSION', '0.1.0' );
 define( 'ZW_FANTA_FILE', __FILE__ );
 
-foreach ( array( 'pixel', 'parts', 'draw', 'rules', 'store', 'characters', 'world', 'game', 'demo', 'rest', 'mcp', 'page' ) as $zwf_file ) {
+foreach ( array( 'pixel', 'parts', 'draw', 'looks', 'rules', 'store', 'characters', 'world', 'game', 'demo', 'rest', 'mcp', 'page' ) as $zwf_file ) {
 	require __DIR__ . "/inc/$zwf_file.php";
 }
 unset( $zwf_file );

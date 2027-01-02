@@ -56,12 +56,12 @@ Chi cambia look si aggiorna allo stesso modo: «aggiorna il personaggio di X gua
 
 ## Prova degli stili (2 gennaio 2027)
 
-Tre grafiche e tre stili di personaggi in più, da confrontare con quelli attuali. Le regole non cambiano.
+Giuseppe ha scelto i pupazzi a 16 bit: la prova confronta cinque varianti dello stesso disegno e quattro interfacce, tutte a 16 bit. Le regole non cambiano.
 
 - Si accende con `POST zw-fanta/v1/admin/options {"stili":true}`. Di base è spenta: allora il gioco è quello di sempre e non carica nessun file in più.
-- Indirizzi diretti: `?grafica=console|cabinato|album|negozio&personaggi=pupazzi|picchiaduro|figurina|vinile`. Senza `personaggi` ogni grafica usa i suoi.
-- `assets/stili/`: `stili.js` (menu, scene, icone), `stili.css`, caratteri (licenza OFL) e `img/` (128 personaggi per stile, sagome, ring giocattolo).
-- `stili/` (fuori dallo zip) è il generatore: legge le stesse schede di `data/characters.json`.
-  - `THREE=<three.js> node resa.js figurina,vinile <cartella A>` e `… picchiaduro <cartella B>`: conviene dividere le chiavi fra più processi. Con `RING=1` scrive anche il ring in A.
-  - `python3 monta.py <A> <B>` mette le immagini al loro posto.
-- Manca, da completare per lo stile scelto: cintura dei campioni, colori alternativi, aggiornamento dal server MCP (oggi una scheda modificata cambia solo il pupazzo a 16 bit). Gli stili scartati vanno poi tolti dal plugin: le immagini occupano circa 7 MB.
+- Indirizzi diretti: `?grafica=console|diretta|gdr|tascabile|cabinato&personaggi=pupazzi|sfumato|arena|tascabile|trentadue|liscio`.
+- **Personaggi**: `inc/looks.php`. `draw.php` registra le forme in ordine (`'log' => true`) e qui ogni forma viene ridisegnata con altre ombre, contorni o definizione. Una correzione alla scheda vale quindi per tutti gli stili, con cintura e colori alternativi.
+- Le immagini stanno in `uploads/zw-fanta/{stile}/`. Dopo aver modificato una scheda o il motore vanno ricreate: `POST zw-fanta/v1/admin/looks`, da ripetere finché `left` non è zero (20 secondi a chiamata). Finché un'immagine manca, il gioco mostra il pupazzo originale. Per lo stile scelto va agganciata al salvataggio delle schede.
+- Per guardarli senza WordPress: `php tests/looks.php <cartella> "cody rhodes,penta" trentadue,liscio [n,belt,p2]`.
+- **Interfacce**: `assets/stili/stili.js` (menu e fondali disegnati a pixel) e `stili.css`. Le cornici a pixel le scrive `stili/cornici.py`.
+- I tre stili della prova precedente (picchiaduro, figurina, vinile 3D), con le loro grafiche, sono nel commit `97e5890`; il generatore è ancora in `stili/`, fuori dallo zip. A Giuseppe il 3D era piaciuto.

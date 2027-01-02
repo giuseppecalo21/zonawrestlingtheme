@@ -40,7 +40,7 @@ function zwf_stamp( $c, $x0, $y0, $rows, $colors, $clip = null ) {
  * @param array $opt [ belt => bool, p2 => bool, shadow => bool (sagoma nera) ].
  */
 function zwf_draw( $r, $opt = array() ) {
-	$opt += array( 'belt' => false, 'p2' => false, 'shadow' => false );
+	$opt += array( 'belt' => false, 'p2' => false, 'shadow' => false, 'log' => false );
 	if ( $opt['p2'] ) { // Colori alternativi: cambiano i vestiti, non la persona.
 		array_walk_recursive( $r, function ( &$v, $k ) { // phpcs:ignore
 			$v = is_string( $v ) && '#' === substr( $v, 0, 1 ) ? '~' . $v : $v;
@@ -94,6 +94,9 @@ function zwf_draw( $r, $opt = array() ) {
 
 	/* ----- Gambe ----- */
 	$L    = new ZWF_Canvas();
+	if ( $opt['log'] ) {
+		$L->log = array();
+	}
 	$top  = 45 - $alt;
 	$kind = $get( 'sotto', 'tipo', $fem ? 'calzamaglia' : 'slip' );
 	$low  = zwf_ramp( $get( 'sotto', 'colore', '#202028' ) );
@@ -165,6 +168,9 @@ function zwf_draw( $r, $opt = array() ) {
 	/* ----- Parte alta ----- */
 	$C     = new ZWF_Canvas();
 	$B     = new ZWF_Canvas(); // Dietro a tutto: mantelli e cappotti.
+	if ( $opt['log'] ) {
+		$C->log = $B->log = array();
+	}
 	$shape = isset( $r['testa'] ) ? $r['testa'] : ( $fem ? 'ovale' : 'tonda' );
 	$hdim  = array( 'tonda' => array( 15, 2.7 ), 'squadrata' => array( 15.5, 3.8 ), 'ovale' => array( 14.5, 2.4 ) );
 	list( $hx, $hn ) = $hdim[ $shape ];
@@ -887,6 +893,10 @@ function zwf_draw( $r, $opt = array() ) {
 
 	$C->shift( -$alt );
 	$B->shift( -$alt );
+	if ( $opt['log'] ) { // Per gli stili: le forme, dal fondo al primo piano.
+		$L->flush();
+		return array( $B, $L, $C );
+	}
 	$C->px += $L->px + $B->px;
 	$C->outline();
 	if ( $opt['shadow'] ) {

@@ -21,10 +21,10 @@ function zwf_assets() {
 	$url = plugins_url( 'assets/', ZW_FANTA_FILE );
 	$dir = dirname( ZW_FANTA_FILE ) . '/assets/';
 	wp_enqueue_style( 'zw-fanta', $url . 'fanta.css', array(), ZW_FANTA_VERSION . '.' . filemtime( $dir . 'fanta.css' ) );
-	if ( ! empty( zwf_options()['stili'] ) && is_dir( $dir . 'stili/img' ) ) { // Prova degli stili: solo dove l'opzione è accesa.
+	if ( ! empty( zwf_options()['stili'] ) && is_dir( $dir . 'stili' ) ) { // Prova degli stili: solo dove l'opzione è accesa.
 		wp_enqueue_style( 'zw-fanta-stili', $url . 'stili/stili.css', array( 'zw-fanta' ), filemtime( $dir . 'stili/stili.css' ) );
 		wp_enqueue_script( 'zw-fanta-stili', $url . 'stili/stili.js', array(), filemtime( $dir . 'stili/stili.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-		wp_add_inline_script( 'zw-fanta-stili', 'window.ZWFStiliURL=' . wp_json_encode( $url . 'stili/' ) . ';', 'before' );
+		wp_add_inline_script( 'zw-fanta-stili', 'window.ZWFStiliExt=' . wp_json_encode( array_map( function ( $l ) { return zwf_look_webp( $l ) ? 'webp' : 'png'; }, array_combine( array_keys( zwf_looks() ), array_keys( zwf_looks() ) ) ) ) . ';', 'before' );
 	}
 	wp_enqueue_script( 'zw-fanta', $url . 'fanta.js', array(), ZW_FANTA_VERSION . '.' . filemtime( $dir . 'fanta.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_add_inline_script( 'zw-fanta', 'window.ZWF=' . wp_json_encode( array(

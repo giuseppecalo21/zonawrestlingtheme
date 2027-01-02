@@ -58,21 +58,83 @@ function zwf_undo_character( $key ) {
 }
 
 /** Indirizzi delle immagini di un wrestler: normale, con la cintura, con i colori alternativi. Crea i file che mancano. */
-function zwf_sprite( $key, $recipe, $variant = '' ) {
+function zwf_sprite( $key, $recipe, $variant = '', $look = '' ) {
 	static $dir = null;
 	if ( null === $dir ) {
 		$up  = wp_upload_dir();
 		$dir = array( $up['basedir'] . '/zw-fanta', set_url_scheme( $up['baseurl'] ) . '/zw-fanta' );
 		wp_mkdir_p( $dir[0] );
 	}
-	$engine = filemtime( __DIR__ . '/draw.php' ) . filemtime( __DIR__ . '/parts.php' ) . filemtime( __DIR__ . '/pixel.php' );
+	static $engine = '';
+	if ( ! $engine ) { // Conta il contenuto, non la data: ricaricare il plugin non fa ridisegnare tutti.
+		foreach ( array( 'draw', 'parts', 'pixel', 'looks' ) as $f ) {
+			$engine .= md5_file( __DIR__ . "/$f.php" );
+		}
+	}
 	$file   = sanitize_title( $key ) . '-' . substr( md5( $engine . wp_json_encode( $recipe ) ), 0, 8 ) . ( $variant ? "-$variant" : '' ) . '.png';
+	if ( $look ) { // Stessa figura in un altro stile: cartella a parte, stesso nome.
+		wp_mkdir_p( "$dir[0]/$look" );
+		$file = "$look/" . ( zwf_look_webp( $look ) ? substr( $file, 0, -3 ) . 'webp' : $file );
+	}
 	if ( ! file_exists( "$dir[0]/$file" ) ) {
 		$tmp = "$dir[0]/$file." . wp_rand() . '.tmp';
-		file_put_contents( $tmp, zwf_draw( $recipe, $variant ? array( $variant => true ) : array() )->png() ); // phpcs:ignore
+		file_put_contents( $tmp, $look ? zwf_look_file( $recipe, $look, $variant ? array( $variant => true ) : array() ) : zwf_draw( $recipe, $variant ? array( $variant => true ) : array() )->png() ); // phpcs:ignore
 		rename( $tmp, "$dir[0]/$file" ); // phpcs:ignore
 	}
 	return "$dir[1]/$file";
+}
+
+/** Lo stile senza pixel pesa troppo in PNG: se il server sa fare i WebP, si usa quello. */
+function zwf_look_webp( $look ) {
+	return 'liscio' === $look && function_exists( 'imagewebp' ) && function_exists( 'imagecreatefromstring' );
+}
+
+function zwf_look_file( $recipe, $look, $opt ) {
+	$png = zwf_look_png( $recipe, $look, $opt );
+	if ( ! zwf_look_webp( $look ) ) {
+		return $png;
+	}
+	$im = imagecreatefromstring( $png );
+	imagepalettetotruecolor( $im );
+	imagealphablending( $im, false );
+	imagesavealpha( $im, true );
+	ob_start();
+	imagewebp( $im, null, 90 );
+	return ob_get_clean();
+}
+
+/** Prepara le immagini di tutti gli stili, un po' alla volta. Toglie quelle vecchie quando ha finito. */
+function zwf_looks_fill( $seconds = 20 ) {
+	$t     = microtime( true );
+	$left  = 0;
+	$keep  = array();
+	$chars = zwf_characters();
+	$champ = zwf_facts()['champs'];
+	$up    = wp_upload_dir()['basedir'] . '/zw-fanta/';
+	foreach ( array_keys( zwf_looks() ) as $look ) {
+		$todo = array( array( 'mistero', zwf_mystery(), 'shadow' ) );
+		foreach ( array_intersect( zwf_roster(), array_keys( $chars ) ) as $k ) {
+			$todo[] = array( $k, $chars[ $k ], isset( $champ[ $k ] ) ? 'belt' : '' );
+			$todo[] = array( $k, $chars[ $k ], 'p2' );
+		}
+		foreach ( $todo as $x ) {
+			if ( microtime( true ) - $t > $seconds ) {
+				$left++;
+				continue;
+			}
+			$keep[ "$look/" . basename( zwf_sprite( $x[0], $x[1], $x[2], $look ) ) ] = 1;
+		}
+	}
+	if ( ! $left ) {
+		foreach ( array_keys( zwf_looks() ) as $look ) {
+			foreach ( (array) glob( "$up$look/*" ) as $f ) {
+				if ( ! isset( $keep[ "$look/" . basename( $f ) ] ) ) {
+					wp_delete_file( $f );
+				}
+			}
+		}
+	}
+	return array( 'left' => $left, 'ready' => count( $keep ) );
 }
 
 /** La sagoma di chi non ha ancora un personaggio. */

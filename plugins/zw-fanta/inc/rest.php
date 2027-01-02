@@ -107,7 +107,7 @@ add_action( 'rest_api_init', function () {
 		) );
 	}
 	// Gestione: conteggio immediato e impostazioni.
-	register_rest_route( $ns, '/admin/(?P<what>tick|options|status|delete-player|demo)', array(
+	register_rest_route( $ns, '/admin/(?P<what>tick|options|status|delete-player|demo|looks)', array(
 		'methods'             => array( 'GET', 'POST' ),
 		'permission_callback' => function () { return current_user_can( 'manage_options' ); },
 		'callback'            => function ( $r ) use ( $reply ) {
@@ -155,6 +155,9 @@ function zwf_admin_do( $what, $a ) {
 		}
 		update_option( 'zwf_options', $o );
 		delete_option( 'zwf_world' );
+	}
+	if ( 'looks' === $what ) { // Immagini degli stili in prova: si richiama finché "left" non è zero.
+		return zwf_looks_fill();
 	}
 	if ( 'delete-player' === $what ) {
 		$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . zwf_table( 'players' ) . ' WHERE name = %s', (string) $a['name'] ) ); // phpcs:ignore
