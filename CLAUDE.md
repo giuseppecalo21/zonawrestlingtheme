@@ -94,6 +94,13 @@ Regole controllate sulla documentazione ufficiale di Google a dicembre 2026.
 - Se il server blocca `fast.php`, ricerca e contatore passano da soli alle rotte REST (provato).
 - Prova con gli indirizzi senza `/tag/` e `/category/`: pagine, canonical, pagine numerate e statistiche a posto. Provato con un'imitazione, non con il plugin vero di Giuseppe.
 
+## Regia dell'articolo e «La storia fin qui» (bozza del 2/1/2027, in attesa del giudizio di Giuseppe)
+
+- Sul branch `claude/stoic-fermi-au1eqc` e sullo staging (tema 1.5.0), **non ancora nel branch principale**. Come funziona: README. Prova: `php dev/prova-regia.php`.
+- Articolo di prova sullo staging: `prova-caso-limite` (ID 765), con banner finti del plugin temporaneo `zw-prova-banner` (agisce solo sugli slug che cominciano con `prova-`). Da cancellare entrambi a fine prova.
+- Se Giuseppe approva: in produzione il blocco 6 di Ad Inserter va spostato sull'aggancio `zw_ad_in_text` (e aggiunto alla checklist del passaggio).
+- Provata sui titoli veri di novembre e dicembre 2026: 27 articoli con la storia su 785 notizie WWE e AEW.
+
 ## Ritorno a Newspaper
 
 `dev/ritorno/`: file di emergenza da caricare via FTP e guida (`RITORNO.md`). Lo zip è `dist/zw-ritorno.zip`. Provato in locale su WordPress 7.2 con un finto Newspaper.

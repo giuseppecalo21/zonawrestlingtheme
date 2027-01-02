@@ -22,6 +22,8 @@ ok( 'opinione scartata', ! zw_thread_usable( 'Bully Ray dice la sua su Chad Gabl
 ok( 'fatto tenuto', zw_thread_usable( 'WWE: Bayley batte Stephanie Vaquer a Raw e sfiderà Liv Morgan' ) );
 ok( 'commento dopo la virgola tenuto', zw_thread_usable( 'WWE: Bayley perde la title shot al Madison Square Garden, Liv Morgan commenta la decisione' ) );
 ok( 'lutto riconosciuto', zw_thread_grave( 'WWE: Oba Femi rompe il silenzio dopo la morte di Bronson Reed' ) );
+ok( 'cambio di titolo riconosciuto', zw_thread_title_change( 'WWE: Kendal Grey riconquista il titolo femminile NXT nel main event di TLC' ) );
+ok( 'chance titolata: non è un cambio di titolo', ! zw_thread_title_change( 'WWE: Kendal Grey conquista una chance per il titolo' ) );
 $t = array( 1 => 'bayley', 2 => 'LIV MORGAN', 3 => 'WWE', 4 => 'Madison Square Garden' );
 ok( 'protagonisti dai tag nel titolo', array( 2, 1 ) === array_slice( zw_thread_people( 'WWE: Liv Morgan contro Bayley', $t ), 0, 2 ) );
 exit( $bad ? 1 : 0 );

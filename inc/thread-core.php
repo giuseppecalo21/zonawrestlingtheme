@@ -88,6 +88,13 @@ function zw_thread_ring( $title ) {
 	return (bool) preg_match( '/ (batt\w+|sconf\w+|vinc\w+|vitt\w+|sfid\w+|contro|match|titol\w+|campion\w+|attacc\w+|aggred\w+|aggress\w+|rival\w+|conquist\w+|difend\w+|difes\w+|trad\w+|intervien\w+|chance|vs|scontr\w+|faccia|stende|distrugge|beff\w+|prevale|supera|ko) /u', zw_thread_key( $title ) );
 }
 
+/** Il titolo annuncia un cambio di titolo già avvenuto? */
+function zw_thread_title_change( $title ) {
+	$key = zw_thread_key( $title );
+	return preg_match( '/ ((ri)?conquista(no)? (il|lo|i|la|le) (\w+ ){0,4}(titol\w+|championship|cintur\w+)|nuov[aoi] campion\w+|torna(no)? campion\w+|detronizza\w*|perd(e|ono) (il|i) titol\w+) /u', $key )
+		&& ! preg_match( '/ (chance|shot|vuole|potrebbe|favorit\w+|sfider\w+|dopo|perche|motivo|festeggia\w*|celebra\w*|primi|prima) /u', $key );
+}
+
 /**
  * Tappe della storia fra due protagonisti, dalla più vecchia alla più recente; array vuoto se non c'è una storia.
  *
@@ -112,7 +119,9 @@ function zw_thread_steps( $post, $pair, $list ) {
 			continue;
 		}
 		$key = zw_thread_key( $p['title'] );
-		if ( false === zw_thread_pos( $pair[0], $key ) || false === zw_thread_pos( $pair[1], $key ) ) {
+		$named = ( false !== zw_thread_pos( $pair[0], $key ) ? 1 : 0 ) + ( false !== zw_thread_pos( $pair[1], $key ) ? 1 : 0 );
+		// Di regola servono tutti e due i nomi; per un cambio di titolo ne basta uno (l'altro è fra i tag).
+		if ( 2 !== $named && ! ( 1 === $named && zw_thread_title_change( $p['title'] ) ) ) {
 			continue;
 		}
 		$p['ring'] = zw_thread_ring( $p['title'] );
