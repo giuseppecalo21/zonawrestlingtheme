@@ -12,6 +12,7 @@ function zwf_options() {
 		'start'   => '',             // Prima settimana che conta per la classifica ("2027-W02"); vuota = quella aperta all'attivazione.
 		'season'  => 'Stagione 1',
 		'exclude' => array( 'bronson reed' ), // Chi non deve comparire nel gioco.
+		'stili'   => false,          // Prova degli stili: menu per cambiare grafica e personaggi.
 		'floor'   => array(),        // Fascia minima: chiave => oro|argento|bronzo.
 	) );
 }

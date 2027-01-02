@@ -13,6 +13,7 @@
 	var W = null, ME = null, code = mem.get('code') || '', skew = 0;
 	var S = { view: 'ring', team: [], cap: '', dirty: false, filter: 'tutti', sort: 'forma', q: '', album: 'tutti', league: 0, rank: {}, arcade: null, modal: null, busy: false, old: false };
 	var p2 = JSON.parse(mem.get('p2') || '{}');
+	var ST = window.ZWFStili || null; // Stili in prova (assets/stili): senza, il gioco ha la grafica di sempre.
 	var TIER = { oro: 'Oro', argento: 'Argento', bronzo: 'Bronzo', grigio: 'Grigio' };
 	var METER = [1, 2, 3];
 
@@ -24,6 +25,7 @@
 	function cost(t) { return t.reduce(function (s, k) { return s + R(k).c; }, 0); }
 	function sprite(k, cls, extra) {
 		var r = R(k), src = p2[k] && r.i2 && ME && (ME.cards[k] || 0) >= 3 ? r.i2 : r.i;
+		if (ST) src = ST.img(r.m ? '_sagoma' : k, src, /is-bust/.test(cls || ''));
 		return '<img class="zwf-spr ' + (cls || '') + '" src="' + esc(src) + '" alt="" width="48" height="64" decoding="async" ' + (extra || '') + '>';
 	}
 	function weekDates(w) { // "2026-W53" → "28 dic – 3 gen"
@@ -56,6 +58,7 @@
 		off: ['...g....', '..gg....', 'gggg.r.r', 'gggg.rrr', 'gggg..r.', 'gggg.rrr', '..gg.r.r', '...g....']
 	};
 	function icon(n, s) {
+		if (ST && ST.icon(n, s)) return ST.icon(n, s);
 		var g = ICON[n], out = '', w = g[0].length;
 		g.forEach(function (row, y) { for (var x = 0; x < w; x++) if (row[x] !== '.') out += '<path fill="' + PAL[row[x]] + '" d="M' + x + ' ' + y + 'h1v1h-1z"/>'; });
 		return '<svg class="zwf-ico" viewBox="0 0 ' + w + ' ' + g.length + '" width="' + (s || 16) * w / 8 + '" height="' + (s || 16) + '" shape-rendering="crispEdges" aria-hidden="true">' + out + '</svg>';
@@ -157,10 +160,10 @@
 	}
 	function meter(n) { return '<span class="zwf-sp" title="Barra SPECIAL"><i class="' + (n > 0 ? 'on' : '') + '"></i><i class="' + (n > 1 ? 'on' : '') + '"></i></span>'; }
 	function stage(list, badge, bare) { // list: chiavi, la prima davanti al centro.
-		var pos = [[128, 168], [70, 164], [186, 164], [98, 140], [158, 140]], html = '';
+		var g = ST && ST.stage(), pos = g ? g.pos : [[128, 168], [70, 164], [186, 164], [98, 140], [158, 140]], w = g ? g.w : 48, html = '';
 		list.slice(0, 5).map(function (k, i) { return [k, i]; }).reverse().forEach(function (p) {
 			var k = p[0], i = p[1];
-			html += '<button type="button" class="zwf-fig' + (i === 0 ? ' is-cap' : '') + '" style="left:' + (pos[i][0] - 24) / 2.56 + '%;top:' + (pos[i][1] - 64) / 1.76 + '%;--d:' + i * .17 + 's" data-act="info" data-k="' + esc(k) + '" aria-label="' + esc(R(k).n) + '">' + sprite(k) + (badge ? badge(k, i) : '') + '</button>';
+			html += '<button type="button" class="zwf-fig' + (i === 0 ? ' is-cap' : '') + '" style="' + (g ? 'width:' + w / 2.56 + '%;' : '') + 'left:' + (pos[i][0] - w / 2) / 2.56 + '%;top:' + (pos[i][1] - w * 4 / 3) / 1.76 + '%;--d:' + i * .17 + 's" data-act="info" data-k="' + esc(k) + '" aria-label="' + esc(R(k).n) + '">' + sprite(k) + (badge ? badge(k, i) : '') + '</button>';
 		});
 		return '<div class="zwf-arena"><canvas data-arena="' + (bare ? 1 : '') + '" aria-hidden="true"></canvas><span class="zwf-flash" aria-hidden="true"></span>' + html + '</div>';
 	}
@@ -350,8 +353,9 @@
 		var on = ME ? S.view : 'title', hud = ME ? '<header class="zwf-hud"><button type="button" class="zwf-logo is-small" data-act="go" data-v="ring" aria-label="FANTA ZW, al ring"><b>FANTA</b> <i>ZW</i></button><p class="zwf-who">' + esc(ME.name) + '</p><p class="zwf-coins" aria-label="' + ME.coins + ' gettoni">' + icon('coin') + ME.coins + '</p><button type="button" class="zwf-ib" data-act="go" data-v="regole" aria-label="Regole e password">' + icon('book') + '</button><button type="button" class="zwf-ib" data-act="sound" aria-pressed="' + sound + '" aria-label="Suoni">' + icon(sound ? 'on' : 'off') + '</button></header>' : '';
 		root.innerHTML = '<div class="zwf-in v-' + on + '">' + hud + (ME ? '<nav class="zwf-nav" aria-label="Gioco">' + NAV.map(function (n) { return '<button type="button" data-act="go" data-v="' + n[0] + '"' + (on === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[2], n[2] === 'belt' ? 19 : 24) + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>' : '') + '<div class="zwf-view">' + V[on]() + '</div></div>' +
 			(S.modal ? '<div class="zwf-modal" role="dialog" aria-modal="true" aria-labelledby="zwf-mt"><div class="zwf-win">' + M[S.modal.type]() + '</div></div>' : '') + '<div class="zwf-toast" role="status" aria-live="polite"></div>';
+		if (ST) ST.mount(root, render);
 		if (t && t.className.indexOf('is-on') > 0) root.replaceChild(t, root.lastChild);
-		root.querySelectorAll('[data-arena]').forEach(function (c) { if (c.dataset.arena) return arena(c, 1); if (!arena.cv) arena(arena.cv = document.createElement('canvas')); c.width = 256; c.height = 176; c.getContext('2d').drawImage(arena.cv, 0, 0); });
+		root.querySelectorAll('[data-arena]').forEach(function (c) { if (ST && ST.scene(c)) return; if (c.dataset.arena) return arena(c, 1); if (!arena.cv) arena(arena.cv = document.createElement('canvas')); c.width = 256; c.height = 176; c.getContext('2d').drawImage(arena.cv, 0, 0); });
 		root.querySelectorAll('input[id]').forEach(function (i) { if (typed[i.id]) i.value = typed[i.id]; });
 		var target = null;
 		if (keep) target = [].filter.call(root.querySelectorAll('[data-act],[data-in]'), function (e) { return e.dataset.act === keep[0] && e.dataset.k === keep[1] && e.dataset.v === keep[2] && e.dataset.id === keep[3] && e.dataset.c === keep[4] && e.dataset.in === keep[5]; })[0];

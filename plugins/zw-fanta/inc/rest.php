@@ -134,6 +134,9 @@ function zwf_admin_do( $what, $a ) {
 			}
 			$o['season'] = $name;
 		}
+		if ( isset( $a['stili'] ) ) {
+			$o['stili'] = (bool) $a['stili'];
+		}
 		if ( null !== $a['exclude'] ) {
 			$list         = is_array( $a['exclude'] ) ? $a['exclude'] : preg_split( '/\R/u', (string) $a['exclude'] );
 			$o['exclude'] = array_values( array_filter( array_map( 'zw_stats_key', $list ) ) );

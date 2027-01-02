@@ -53,3 +53,15 @@ Chi cambia look si aggiorna allo stesso modo: «aggiorna il personaggio di X gua
 - Senza email si possono creare più iscrizioni: niente premi di valore.
 - NXT e SmackDown possono essere registrati: chi legge gli spoiler parte avvantaggiato.
 - Un report sbagliato dà punti sbagliati fino alla chiusura della settimana; dopo la chiusura i premi non si ricalcolano.
+
+## Prova degli stili (2 gennaio 2027)
+
+Tre grafiche e tre stili di personaggi in più, da confrontare con quelli attuali. Le regole non cambiano.
+
+- Si accende con `POST zw-fanta/v1/admin/options {"stili":true}`. Di base è spenta: allora il gioco è quello di sempre e non carica nessun file in più.
+- Indirizzi diretti: `?grafica=console|cabinato|album|negozio&personaggi=pupazzi|picchiaduro|figurina|vinile`. Senza `personaggi` ogni grafica usa i suoi.
+- `assets/stili/`: `stili.js` (menu, scene, icone), `stili.css`, caratteri (licenza OFL) e `img/` (128 personaggi per stile, sagome, ring giocattolo).
+- `stili/` (fuori dallo zip) è il generatore: legge le stesse schede di `data/characters.json`.
+  - `THREE=<three.js> node resa.js figurina,vinile <cartella A>` e `… picchiaduro <cartella B>`: conviene dividere le chiavi fra più processi. Con `RING=1` scrive anche il ring in A.
+  - `python3 monta.py <A> <B>` mette le immagini al loro posto.
+- Manca, da completare per lo stile scelto: cintura dei campioni, colori alternativi, aggiornamento dal server MCP (oggi una scheda modificata cambia solo il pupazzo a 16 bit). Gli stili scartati vanno poi tolti dal plugin: le immagini occupano circa 7 MB.
